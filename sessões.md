@@ -661,3 +661,111 @@ hooks das lentes, cometida por mim minutos depois de lê-la — e que só aparec
 2. Rodar o Sprint 0: entrevista **E1**, roteiro A.
 3. Setup Next.js + Supabase e rodar cada comando da 5.1 de verdade.
 4. No início do Sprint 3 — não no fim — submeter o template do lembrete para aprovação.
+
+---
+
+## Sessão 007 — 2026-08-10
+
+**Objetivo:** Sprint 0, Trilha B — deixar o projeto compilando, testável e com o banco reconstruível,
+sem escrever código de produto.
+**Sprint:** 0
+
+### Ferramental utilizado (Regra 1)
+- `create-next-app@latest`, `shadcn@latest`, Supabase CLI (como devDependency), Vitest conforme o
+  guia oficial do Next.js.
+- Ambiente medido **antes** de planejar: Node 24.14.1 · npm 11.11.0 · Docker 29.6.2 com daemon
+  rodando · Vercel CLI 53.4.0 · **Supabase CLI ausente** (instalado nesta sessão).
+
+### Plano (Regra 2)
+- Plano escrito e **aprovado pelo dono** antes de qualquer arquivo, com modelagem de ameaça.
+- Escopo negativo declarado: **nenhuma tela, rota ou lógica de produto.**
+- Etapa DEV: Planner ☑ · Coder ☑ · Tester ☑ · Reviewer ☐
+
+### Ações executadas
+- [x] Scaffold Next.js **16.3.0** + React 19.2.8 + Tailwind 4 + TypeScript, gerado em **diretório
+      temporário** e copiado seletivamente
+- [x] shadcn/ui inicializado (`--base radix --preset nova`) → `components.json`, `lib/utils.ts`
+- [x] Vitest + jsdom + Testing Library, config em `vitest.config.mts`
+- [x] Supabase CLI 2.113.0 como devDependency · `supabase init`
+- [x] `supabase/migrations/00000000000001_schema_inicial.sql` — as 5 tabelas, com as invariantes no
+      banco e **RLS habilitada sem nenhuma policy**
+- [x] `eslint.config.mjs` → ignora `.remember/`, `.claude/`, `supabase/.temp/`, `coverage/`
+- [x] Removida a dependência `vite-tsconfig-paths` — o Vite resolve os paths nativamente
+- [x] `CLAUDE.md` 5.1 → a dependência de ordem `next typegen` → `tsc`
+
+### Segurança (Regra 4)
+- Superfície de ataque: **363 dependências novas** entraram no projeto — dependência nova é
+  superfície nova (Regra 4.5). Nenhuma escolhida a dedo: todas vêm dos geradores oficiais do Next e
+  do shadcn. `npm audit` no scaffold: **0 vulnerabilidades**.
+- A ameaça modelada no plano era a chave anônima do Supabase, que é **pública por projeto** e vai no
+  bundle: se a RLS estiver desligada, uma requisição HTTP lê o banco inteiro. Resposta de desenho:
+  **RLS habilitada nas 5 tabelas, zero policies** — negação total até a autorização passar pelo
+  portão da Regra 4.3.
+- Lentes rodadas: **nenhuma** — nenhuma entrega em área de veredito binário. As policies de RLS
+  (4.6.3) foram **deliberadamente deixadas de fora** por isso.
+- Regime medido: — (sem rota, sem código de produto)
+
+### Suítes (Regra 5)
+
+| Comando | Resultado |
+|---|---|
+| `npx next typegen` | ✓ tipos gerados |
+| `npx tsc --noEmit` | **verde** |
+| `npx eslint .` | **verde**, sem saída |
+| `npx vitest run` | **1 arquivo, 2 testes, 1,56 s** |
+| `npx next build` | **verde** — compilou em 14,5 s, 2 rotas estáticas |
+| `supabase migration up` | ⛔ **NÃO RODOU** — ver bloqueio abaixo |
+
+**Tentativas: 2.** A primeira falhou com três erros distintos; a segunda com um quarto, de causa
+completamente diferente — o que a Regra 5.2 diz ser sinal de premissa errada, e era.
+
+### Decisões tomadas
+- **Scaffold gerado em diretório temporário e copiado seletivamente** — **motivo:** o
+  `create-next-app` do Next 16 gera **`README.md`, `.gitignore` E um `CLAUDE.md` próprio**. Rodar na
+  raiz teria sobrescrito as 600 linhas de regras e as 66 verificações do `.gitignore`. Eu havia
+  previsto os dois primeiros no plano; o `CLAUDE.md` foi surpresa.
+- **`AGENTS.md` do Next foi mantido** — **motivo:** ele avisa que o Next 16 diverge do conhecimento
+  de treino e manda ler os docs em `node_modules/next/dist/docs/`. É a Regra 1 dita pelo próprio
+  framework.
+- **DESVIO CONSCIENTE do modelo de dados do `06`, documentado dentro da migração:** o documento
+  previa `usuarios: id, nome, email, tipo`, o que só descreve o filho — **a pessoa idosa não instala
+  nada e portanto nunca faz login**, logo não pode ter linha em `auth.users`. Resolvido mantendo uma
+  tabela só, com a diferença expressa como **CHECK no banco**: filho tem `auth_id` + `email`, pessoa
+  idosa tem `telefone` em E.164 (que é como o webhook a encontra). A restrição central de design
+  virou constraint, não convenção.
+- **Sonda de ferramental em `lib/toolchain*.ts`** — **motivo:** sem nenhum teste, `vitest run` sai
+  "no tests", que é verde **por ausência** e a Regra 5.3 não aceita como prova. A sonda prova que o
+  jsdom sobe e que o alias `@/*` resolve. Está marcada para apagar quando `lib/eventos/` existir.
+
+### Tentativa 1 → 2: o que cada falha ensinou
+1. **`tsc`: `Cannot find name 'LayoutProps'`.** Não era código — o tipo é **gerado** pelo Next 16 em
+   `.next/types/`, que só existe após `next typegen`. Virou linha na Regra 5.1.
+2. **`eslint` sujo por `.remember/`** — pasta de ferramenta, não do projeto. Lint sujo por ruído
+   alheio treina a equipe a ignorar o lint.
+3. **`vitest`: "Timeout waiting for worker" após 60 s.** O `vitest list` encontrava os dois testes,
+   então não era o `include`. Era **contenção de I/O** com o `supabase start` baixando imagens em
+   paralelo — na segunda tentativa a mesma suíte rodou em **1,56 s**.
+4. **`npm ENOSPC — no space left on device`**, causa raiz das anteriores: ver bloqueio.
+
+### Problemas em aberto
+- ⛔ **BLOQUEIO — `supabase start` não completa: disco C: cheio.** Medido: **5,76 GB livres em C:**
+  contra 358 GB livres em D:. O Docker Desktop guarda as imagens na `vhdx` em C: por padrão, e o
+  cache do npm também vive lá. O pull encheu o disco, derrubou a VM do WSL (`docker-desktop:
+  Stopped`) e o Docker parou de responder — `supabase stop` não alcança mais o daemon. Três saídas:
+  liberar espaço em C:, **mover o disco do Docker para D:** (Docker Desktop → Settings → Resources →
+  Advanced → Disk image location), ou usar um projeto Supabase hospedado para desenvolver.
+  **Consequência: a migração NÃO foi aplicada em banco real e `lib/database.types.ts` NÃO existe.**
+  O schema está escrito e versionado, mas **não provado**.
+- ⚠️ **A linha "Migrações Supabase" da Regra 5.1 segue verificada só por documentação** — agora há 5
+  de 6 comandos provados por execução, mas justamente o do banco não. *Herdado da Sessão 002 — 5
+  sessões.*
+- ⚠️ Deploy vazio na Vercel não feito — depende de autenticação do dono na CLI.
+- `files.zip` continua na raiz, ignorado e divergente. Apagar.
+
+### Próximos passos
+1. **Resolver o espaço em C:** — é o que destrava `supabase start`, `migration up` e a geração de
+   `lib/database.types.ts`. Mover o disco do Docker para D: resolve sem apagar nada.
+2. Aplicar a migração em banco local real e gerar os tipos.
+3. Deploy vazio na Vercel.
+4. **Coletar 5 golpes brasileiros reais** e testar o classificador.
+5. Rodar o Sprint 0: entrevista **E1**, roteiro A.
