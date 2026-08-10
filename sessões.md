@@ -327,6 +327,17 @@ primeiro push.
 - [x] `README.md` → pré-requisitos (incluindo Docker Desktop), setup em duas etapas, config por
       clone, e a terceira regra de contribuição (citação literal)
 - [x] `CLAUDE.md` → 6 correções (ver `Decisões tomadas`)
+- [x] Identidade local corrigida: `user.email` → noreply, `user.name` → `EnricoPesso`,
+      `core.quotepath false` — tudo em escopo `--local`, para viajar com o projeto
+- [x] Commit inicial refeito por `--amend --reset-author`: autoria corrigida e
+      `CLAUDE-TEMPLATE.md` acrescentado ao inventário da mensagem
+- [x] Correções da revisão em **commit separado** (`cc24304`), de propósito — o histórico mostra que
+      a revisão aconteceu e o que ela mudou
+- [x] `gh repo create EnricoPesso/painel-cuidado --private --source=. --remote=origin --push`, com
+      `--private` **explícito** → **https://github.com/EnricoPesso/painel-cuidado**
+- [x] Verificado **no servidor**, não localmente: `visibility: PRIVATE` · owner `EnricoPesso` ·
+      ambos os commits com e-mail noreply · 13 arquivos, sem `.claude/`, sem `files.zip`, sem
+      credencial
 
 ### Segurança (Regra 4)
 - Superfície de ataque: **nenhuma exposta** — o remoto ainda não existe. O valor da sessão foi
@@ -382,36 +393,44 @@ primeiro push.
 A Sessão 002 afirma que cobrir só duas áreas deixaria **"três"** áreas binárias descobertas. São
 **seis** (8 − 2). O erro está preservado acima de propósito; a aritmética correta é esta.
 
+### Decisões do dono (as quatro que travavam o push)
+- **Conta de destino: `EnricoPesso`.** O `gh auth status` exibe `Jairzera`, mas o token pertence a
+  `EnricoPesso` (id 176525973) — repositório privado com owner errado devolve **404**,
+  indistinguível de "não existe" numa entrega de nota.
+- **E-mail nos commits: noreply.** A conta esconde o e-mail (`gh api user` → `email: null`); o commit
+  o expunha.
+- **Nome: `painel-cuidado`.** Descritivo, sobrevive à transição de trabalho para produto.
+- **`CLAUDE-TEMPLATE.md` fica**, com aviso no `README.md` marcando que **não** são as regras vigentes
+  — a tabela 5.1 dele traz `pytest -q` e `ruff check`, de outra stack.
+
 ### Problemas em aberto
-- ⛔ **O repositório remoto ainda não existe** — quatro decisões do dono travam o push (conta de
-  destino, e-mail no metadado, `CLAUDE-TEMPLATE.md`, política de IA da disciplina).
-- ⚠️ **`gh` diz uma coisa e o token é de outra.** `gh auth status` exibe `Jairzera`; `gh api user`
-  devolve `EnricoPesso` (id 176525973). O repo nasceria em `github.com/EnricoPesso/…` — e repositório
-  privado com owner errado devolve **404**, indistinguível de "não existe", numa entrega de nota.
-- ⚠️ **E-mail pessoal no metadado imutável do commit `65cc9c1`.** A conta do GitHub esconde o e-mail
-  (`gh api user` → `email: null`); o commit o expõe. Se o repositório for aberto no fim do semestre,
-  a API de commits o serve em texto puro. Hoje: dois comandos. Depois do push: `filter-repo`.
 - ⚠️ **`main` sem proteção e sem PR.** A Regra 4.3 e a 5.1 falam em "antes do merge" três vezes, e
-  não vai existir evento de merge. Criar ruleset em `main` (disponível em repo privado no plano
-  gratuito) logo após criar o remoto e **antes** de adicionar o colega como colaborador.
-- ⚠️ **`CLAUDE-TEMPLATE.md` está commitado com `pytest -q` e `ruff check` na tabela 5.1.** Num
-  projeto TypeScript, quem procurar "5.1" pode achar o arquivo errado — "TEMPLATE" soa canônico.
-  Mitigado por uma linha de aviso no `README.md`, mas a decisão de manter ou remover é do dono.
-- ⚠️ **A mensagem do commit `65cc9c1` se apresenta como inventário e omite `CLAUDE-TEMPLATE.md`**
-  (411 linhas). Corrigir por `--amend` antes do push.
-- ⚠️ **Política de IA da disciplina não verificada.** O commit inicial traz `Co-Authored-By: Claude`.
+  hoje não existe evento de merge — o portão não tem dobradiça. Criar ruleset em `main` ("Require a
+  pull request" + "Block force pushes"; rulesets funcionam em repo privado no plano gratuito)
+  **antes** de adicionar qualquer colaborador. *Prazo: antes do primeiro colega entrar.*
+- ⚠️ **Política de IA da disciplina não verificada.** Os commits trazem `Co-Authored-By: Claude`.
   Não se trata de remover para esconder — trata-se de declarar no formato que o Ibmec exige e **onde
   o avaliador olha** (seção no README e no relatório), porque ninguém lê trailer de commit.
-- `files.zip` foi aberto pelo crítico: contém seis dos documentos do projeto, sem segredo e sem dado
-  de terceiro. É cópia congelada que **já divergiu** (não tem 06, CLAUDE, README nem sessões).
-  Apagar — o commit `65cc9c1` é a cópia autoritativa.
+  *Prazo: 1 sessão.*
+- ⚠️ **Ativar na conta do GitHub:** Settings → Emails → "Keep my email addresses private" +
+  "Block command line pushes that expose my email". Com isso o próprio GitHub recusa (`GH007`)
+  qualquer push futuro que reintroduza e-mail pessoal, inclusive vindo de um colega mal configurado.
+- ⚠️ **Hook `pre-commit` não instalado**, e a defesa mecânica contra dado pessoal em `.md` continua
+  inexistente — hoje só existe a regra escrita. Instalar com escopo restrito e com o teste de
+  aceitação de três commits. *Prazo: antes da primeira entrevista.*
+- ⚠️ **Comandos da 5.1 ainda verificados só por documentação.** A prova real vem no primeiro setup.
+  *Herdado da Sessão 002 — 1 sessão em aberto.*
+- `files.zip` continua na raiz (agora ignorado por `*.zip`). O crítico o abriu: seis documentos do
+  projeto, sem segredo e sem dado de terceiro, mas é cópia congelada que **já divergiu** — não tem
+  06, CLAUDE, README nem sessões. Apagar; o commit `b5cadf4` é a cópia autoritativa.
 
 ### Próximos passos
-1. **Responder as quatro decisões travadas** e então: `gh repo create <owner>/<nome> --private
-   --source=. --remote=origin --push`, com `--private` **explícito** — nunca aceitar o prompt
-   interativo.
-2. Criar o ruleset em `main` antes de adicionar qualquer colaborador.
-3. **Cadastro no Meta for Developers** — segue sendo o caminho crítico do projeto.
-4. Rodar o Sprint 0: entrevista E1, roteiro A.
-5. Instalar o hook `pre-commit` com escopo restrito, com o teste de aceitação de três commits
+1. Criar o **ruleset em `main`** antes de adicionar qualquer colaborador.
+2. **Cadastro no Meta for Developers** — segue sendo o caminho crítico do projeto.
+3. **Coletar 5 golpes brasileiros reais** e testar o classificador. Pedir os prints no fim de cada
+   entrevista — e **redigir antes de o arquivo tocar a pasta do projeto**: o corpus vive como texto
+   redigido (`+55 XX 9XXXX-XXXX`, `<NOME>`), nunca como captura de tela.
+4. Rodar o Sprint 0: entrevista **E1**, roteiro A.
+5. Instalar o hook `pre-commit` com escopo restrito e o teste de aceitação de três commits
    (instalar o hook · editar `05-roteiros-entrevista.md` · tentar commitar um segredo de teste).
+6. Setup Next.js + Supabase e **rodar cada comando da 5.1 de verdade**, registrando o resultado.
