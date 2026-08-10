@@ -47,6 +47,31 @@ A Cloud API tem tier gratuito de conversas de serviço, sandbox pra desenvolvime
 
 **Plano B, se a aprovação travar:** Telegram Bot API. Setup em 10 minutos, sem burocracia. Perde realismo (sua avó não usa Telegram), mas demonstra a arquitetura completa. Na apresentação você explica que o canal é intercambiável — o que é verdade, se você isolar o adaptador de canal.
 
+> ⚠️ **Plano B não é equivalente ao A.** Ele demonstra a arquitetura, mas quebra a decisão central do produto — "ela não instala nada, o canal é o WhatsApp que ela já usa há anos". Como plano de demonstração serve; como resposta de produto, não.
+
+### A regra das 24 horas — e por que ela decide o Sprint 3, não o 2
+
+Verificado na documentação oficial (Twilio, *Session Definitions* e *Content API*), descrevendo a regra da plataforma WhatsApp:
+
+| Quem inicia | Janela | Precisa de template aprovado? |
+|---|---|---|
+| **Ela** encaminha a mensagem suspeita | Abre sessão de **24 h** | **Não.** Resposta livre dentro da janela |
+| **O sistema** fala com ela sem ela ter escrito antes | Fora de sessão | **Sim.** Template aprovado pela Meta |
+
+**Consequência prática, e ela é assimétrica entre os sprints:**
+
+- **Sprint 2 (dinheiro) é o caso fácil.** Todo o fluxo é iniciado por ela — encaminha, o sistema
+  responde dentro da janela. **Nenhuma aprovação de conteúdo envolvida.** O ângulo "interceptar na
+  mensagem" não é só mais barato de construir: é o que se encaixa na regra da plataforma sem atrito.
+- **Sprint 3 (saúde) é o caso caro.** O item "lembrete configurável" é o sistema falando com ela sem
+  provocação — **business-initiated**, fora de sessão, **exige template aprovado pela Meta**. Isso é
+  uma dependência externa com prazo de aprovação, dentro de um sprint que o backlog trata como
+  "buildável sem integração externa".
+- O alerta para o **filho** não é afetado: ele sai por push ou e-mail, não por WhatsApp.
+
+Isto **reforça** a decisão de ordenar dinheiro antes de saúde, agora por um motivo técnico e não só
+de mercado — e acrescenta um item de espera ao Sprint 3 que não estava previsto.
+
 ### Classificação de golpe: LLM, não regex
 
 Golpe é linguagem, não padrão fixo. Lista de palavra-chave morre no primeiro golpe reescrito.

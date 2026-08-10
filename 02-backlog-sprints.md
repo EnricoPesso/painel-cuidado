@@ -107,6 +107,7 @@ Ordenada por **espera**, não por dependência: o que demora vai primeiro.
 - [ ] Regra de desvio: N doses perdidas → evento de severidade crescente
 - [ ] Visualização de adesão no painel
 - [ ] Lembrete configurável
+- [ ] ⚠️ **Submeter o template do lembrete para aprovação da Meta — no início do sprint, não no fim.** O lembrete é o sistema falando com ela sem ela ter escrito antes: é *business-initiated*, cai fora da janela de 24 h e **exige template aprovado**. É dependência externa com prazo, num sprint que este documento tratava como "buildável sem integração externa". Ver `06-stack-tecnica.md`, "A regra das 24 horas"
 
 **Critério de aceite:** três doses perdidas consecutivas geram evento de severidade alta no painel.
 
