@@ -539,6 +539,10 @@ Se a mudança toca mais de uma stack, **todas** as suítes rodam. *"Não mexi ni
 rodar quando há import, contrato ou schema compartilhado no meio. Aqui isso é literal: o tipo gerado
 pelo Supabase é importado pelo código do painel — mexer no schema **é** mexer no frontend.
 
+> **Estado:** os seis comandos acima foram executados neste repositório em 2026-08-10 e passaram —
+> não são comandos plausíveis, são comandos medidos. O registro está na Sessão 008 do `sessões.md`.
+> Quando um deles mudar, quem mudar roda e atualiza esta linha.
+
 **A ordem importa, e isso custou uma tentativa.** `npx tsc --noEmit` falha com
 `Cannot find name 'LayoutProps'` num projeto recém-clonado: o tipo é **gerado** pelo Next 16 em
 `.next/types/`, que o `tsconfig.json` inclui mas que só existe depois de `next typegen`, `next dev`

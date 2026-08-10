@@ -769,3 +769,99 @@ completamente diferente — o que a Regra 5.2 diz ser sinal de premissa errada, 
 3. Deploy vazio na Vercel.
 4. **Coletar 5 golpes brasileiros reais** e testar o classificador.
 5. Rodar o Sprint 0: entrevista **E1**, roteiro A.
+
+---
+
+## Sessão 008 — 2026-08-10
+
+**Objetivo:** destravar o Docker, aplicar a migração em banco real e fechar a Regra 5.1.
+**Sprint:** 0
+
+### Ferramental utilizado (Regra 1)
+- Nenhum agente. Diagnóstico por medição direta: `Get-PSDrive`, `docker image inspect`,
+  `docker exec psql`, `git check-ignore`.
+
+### Ações executadas
+- [x] **Docker movido para D:** — o disco de dados de 11,39 GB foi movido de
+      `C:\...\Docker\wsl\disk\` para `D:\DockerData\disk\`, e a pasta original em C: foi
+      **renomeada** (não apagada) para `disk-substituido-por-juncao`, com uma **junção de
+      diretório** no lugar. C: passou de **7,02 → 18,42 GB livres**
+- [x] Docker reiniciado: **17 imagens e 7,39 GB recuperados**, incluindo as suas anteriores
+      (`node:22-alpine`, `redis:7-alpine`, `python:3.12-slim`, `postgres:16-alpine`)
+- [x] Diagnosticada e corrigida a falha `gosu: Exec format error`
+- [x] `supabase start` → **migração aplicada em banco real**
+- [x] `supabase gen types` → `lib/database.types.ts`, 367 linhas
+- [x] **Os 6 comandos da Regra 5.1 executados e verdes**
+- [x] `CLAUDE.md` → 5.1 marcada como verificada por execução, com data
+
+### Segurança (Regra 4)
+- Superfície de ataque: **nenhuma nova**. A verificação no banco real **provou** a invariante que
+  até aqui era só declaração: `pg_class.relrowsecurity = t` nas 5 tabelas e **`0` policies em todas**
+  — negação total confirmada, não presumida. 8 constraints `CHECK` no banco.
+- Lentes rodadas: nenhuma. Sem entrega em área de veredito binário — as policies de RLS seguem fora.
+- Regime medido: — (sem rota exposta)
+
+### Suítes (Regra 5) — a pendência de 5 sessões, fechada
+
+| Comando | Resultado |
+|---|---|
+| `npx next typegen` | ✓ |
+| `npx tsc --noEmit` | **verde** |
+| `npx eslint .` | **verde**, exit 0 |
+| `npx vitest run` | **1 arquivo, 2 testes** |
+| `npx next build` | **verde**, 18,9 s |
+| `supabase migration up` | **`{"applied":[],"message":"Migrations applied"}`** — idempotente |
+
+**Tentativas: 3** na falha do `gosu` — parou na terceira, que funcionou.
+
+### Decisões tomadas
+- **Junção de diretório em vez de reconfigurar o Docker** — **motivo:** medido, o Docker Desktop
+  **ignora a chave `DataFolder`** do `settings-store.json` no backend WSL2. Ela já apontava para
+  `D:\DockerData` desde as 14:23 e o Docker seguia criando disco em C:. A junção funciona no nível do
+  NTFS e não depende de o Docker respeitar configuração nenhuma.
+- **Nada foi apagado em C:** a pasta antiga foi renomeada. Reverter é remover a junção e renomear de
+  volta.
+- **Só imagens do Supabase foram removidas.** Havia **dois containers de outro projeto do dono
+  rodando** (`bet-postgres`, `bet-redis`) com volumes de dados. `docker system prune` teria sido
+  possível e foi descartado: imagens são recuperáveis, volume de outro projeto não é problema meu
+  para arriscar.
+- **`lib/database.types.ts` é versionado** — **motivo:** sem ele, `npx tsc --noEmit` falha em clone
+  novo, e a Regra 5.1 exige que o typecheck passe. Gerado, mas necessário.
+
+### O diagnóstico do `gosu`, e por que as duas primeiras tentativas falharam
+`supabase start` morria com `exec: /usr/local/bin/gosu: cannot execute: Exec format error`.
+
+1. **Hipótese 1 — arquitetura.** Descartada por medição: host `linux/amd64`, todas as imagens
+   `linux/amd64`, CPU Intel i5, kernel WSL `x86_64`.
+2. **Hipótese 2 — imagem corrompida.** `docker rmi` + `docker pull` do postgres. **Falhou igual** —
+   e causa idêntica na segunda tentativa significa, pela Regra 5.2, que o diagnóstico estava errado,
+   não a correção.
+3. **Medição direta dentro da imagem**, que era o que faltava:
+   `-rwxr-xr-x 1 root root 0 /usr/local/bin/gosu` — **zero bytes**. Arquivo vazio não executa.
+   A camada foi extraída incompleta quando o disco encheu, e o `pull` não a substituiu porque **a
+   camada é compartilhada entre as imagens do Supabase**: remover só o postgres não a liberava.
+4. **Correção:** remover **todas** as imagens do Supabase, forçando extração nova. Depois disso
+   `gosu` tinha 1.794.210 bytes e respondia `1.19 (go1.26.1 on linux/amd64)`.
+
+Lição de método, e é a Lição 10 outra vez: as duas primeiras tentativas foram **inferência sobre a
+imagem**; a terceira foi **olhar dentro dela**. `ls -la` resolveu o que duas hipóteses não resolveram.
+
+### Problemas em aberto
+- ⚠️ **`C:\...\Docker\wsl\disk-substituido-por-juncao\docker_data.vhdx` (1,5 GB) pode ser apagado**
+  pelo dono, liberando mais espaço em C:. Não apaguei: é fora do projeto e o harness bloqueia
+  remoção em caminho de sistema. Só depois de confirmar que o Docker segue saudável.
+- ⚠️ **A junção é uma solução de contorno**, não a configuração oficial. Se um dia o Docker Desktop
+  reinstalar ou recriar `...\Docker\wsl\disk`, a junção pode ser substituída por pasta comum e os
+  dados voltam a crescer em C:. Conferir depois de atualizações do Docker.
+- ⚠️ Deploy vazio na Vercel não feito — depende de autenticação do dono na CLI.
+- ⚠️ **`vitest` leva 45 s com os containers do Supabase de pé**, contra 1,5 s sem eles — o custo está
+  no setup do ambiente jsdom. Não é falha, mas se virar atrito, `supabase stop` antes de rodar a
+  suíte resolve.
+- `files.zip` continua na raiz, ignorado e divergente. Apagar.
+
+### Próximos passos
+1. **Coletar 5 golpes brasileiros reais**, redigidos antes de tocar a pasta, e testar o classificador.
+2. Rodar o Sprint 0: entrevista **E1**, roteiro A.
+3. Deploy vazio na Vercel.
+4. Quando o Sprint 1 começar: as policies de RLS, em PR próprio e **com o portão da Regra 4.3** —
+   é área 4.6.3 e hoje o banco nega tudo.
