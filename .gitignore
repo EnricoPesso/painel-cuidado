@@ -1,0 +1,85 @@
+# ─────────────────────────────────────────────────────────────
+# Segredos — Regra 4.5 do CLAUDE.md
+# Segredo que chega ao remoto está QUEIMADO: rotacione, não "remova do commit".
+# ─────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+
+# ─────────────────────────────────────────────────────────────
+# Dados de entrevista — Sprint 0
+# As entrevistas são gravadas sob a promessa explícita "não vai sair daqui"
+# (05-roteiros-entrevista.md). São dados pessoais de terceiros: áudio, transcrição
+# e notas com nome NUNCA entram no repositório, nem que ele seja privado.
+# O que entra em sessões.md é o PERFIL e a hipótese movida — nunca a pessoa.
+# ─────────────────────────────────────────────────────────────
+entrevistas/
+transcricoes/
+*.mp3
+*.m4a
+*.wav
+*.ogg
+*.opus
+
+# ─────────────────────────────────────────────────────────────
+# Node / Next.js
+# ─────────────────────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/releases
+!.yarn/versions
+
+.next/
+out/
+build/
+dist/
+
+*.tsbuildinfo
+next-env.d.ts
+
+# Testes
+coverage/
+.vitest/
+/playwright-report/
+/test-results/
+/blob-report/
+
+# ─────────────────────────────────────────────────────────────
+# Vercel
+# ─────────────────────────────────────────────────────────────
+.vercel
+
+# ─────────────────────────────────────────────────────────────
+# Supabase CLI — estado local, nunca versionado.
+# ATENÇÃO: supabase/migrations/ e supabase/config.toml SÃO versionados.
+# Sem eles não há como reconstruir o banco, e a Regra 5 exige
+# `supabase migration up` em banco local real.
+# ─────────────────────────────────────────────────────────────
+supabase/.temp/
+supabase/.branches/
+
+# ─────────────────────────────────────────────────────────────
+# Ferramentas e SO
+# ─────────────────────────────────────────────────────────────
+.remember/
+files.zip
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
