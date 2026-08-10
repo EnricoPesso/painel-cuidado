@@ -6,12 +6,14 @@
 # momento em que alguém para e escreve a declaração das três linhas da Regra
 # 4.6. O portão fica sem dobradiça.
 #
-# O certo seria um ruleset no GitHub, que é do lado do SERVIDOR e ninguém
-# contorna. Ele foi tentado e recusado: `403 Upgrade to GitHub Pro or make
-# this repository public`. Em repositório privado no plano gratuito não há
-# proteção de branch. Esta é a defesa disponível, e ela é mais fraca por
-# natureza: vale só em quem rodar `git config core.hooksPath .githooks`, e
-# `--no-verify` a desliga.
+# Este hook é a PRIMEIRA camada, não a única: ele vale só em quem rodar
+# `git config core.hooksPath .githooks`, e `--no-verify` o desliga. Existe para
+# dar o erro cedo e barato, na máquina de quem escreveu.
+#
+# A camada que ninguém contorna é o ruleset "Protege main" no GitHub, do lado
+# do SERVIDOR. Ele só foi possível depois de o repositório se tornar público:
+# em repositório privado no plano gratuito a API recusa com
+# `403 Upgrade to GitHub Pro or make this repository public`.
 #
 # Fluxo esperado:
 #   git switch -c sprint0/minha-mudanca

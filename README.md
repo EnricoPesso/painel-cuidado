@@ -111,10 +111,25 @@ Os padrões vivem em `.githooks/padroes-*.txt` e `.githooks/` inteiro fica fora 
 é organização: um hook que carrega os literais que procura **casa a própria linha-fonte e recusa o
 commit que o instala** — foi medido, não suposto.
 
-> ⚠️ **Esta defesa é do lado do cliente e é mais fraca do que deveria.** O certo seria um ruleset no
-> GitHub, que ninguém contorna. Ele foi tentado e recusado: `403 — Upgrade to GitHub Pro or make this
-> repository public`. Em repositório **privado no plano gratuito não existe proteção de branch**.
-> Consequência: os hooks só valem em quem rodar o `git config` acima, e `--no-verify` os desliga.
+> Os hooks são a **primeira** camada e são contornáveis: valem só em quem rodar o `git config` acima,
+> e `--no-verify` os desliga. Eles existem para dar erro cedo e barato, na sua máquina.
+> A camada que **ninguém contorna** é a do servidor, abaixo.
+
+### Proteção do lado do servidor
+
+Este repositório é **público**, e é isso que torna gratuito o que em repositório privado exigiria
+GitHub Pro:
+
+| Mecanismo | Estado | O que faz |
+|---|---|---|
+| Ruleset `Protege main` | ativo | Exige pull request · bloqueia force-push · bloqueia deleção da branch |
+| Secret scanning | ativo | Varre o histórico atrás de credencial |
+| Push protection | ativo | **Recusa o push** que carrega segredo, antes de ele existir no servidor |
+
+Público foi decisão consciente: o repositório não contém segredo nem dado de terceiro e, **por
+política, nunca conterá** — ver as três regras no fim deste arquivo. Em troca, ganha-se a revogação
+automática de chave que Anthropic e Supabase fazem quando o GitHub encontra uma, que **só funciona em
+repositório público**.
 
 ## Fluxo de trabalho
 

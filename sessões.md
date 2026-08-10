@@ -314,7 +314,7 @@ primeiro push.
   lentes e pelo crítico, que **não escreveram** o que julgaram (Regra 2.2).
 
 ### Ações executadas
-- [x] `git init -b main`, `.gitignore`, `.env.example`, `README.md` → commit `65cc9c1`
+- [x] `git init -b main`, `.gitignore`, `.env.example`, `README.md` → commit `abf03e3`
 - [x] Sessão interrompida com o crítico em execução; retomada lendo o disco **antes** de redespachar
       (Lição 6) → 4 lentes já haviam concluído e o trabalho estava salvo, não relatado
 - [x] Workflow retomado por `resumeFromRunId`: as 4 lentes voltaram do cache, só o agente morto rodou
@@ -331,7 +331,7 @@ primeiro push.
       `core.quotepath false` — tudo em escopo `--local`, para viajar com o projeto
 - [x] Commit inicial refeito por `--amend --reset-author`: autoria corrigida e
       `CLAUDE-TEMPLATE.md` acrescentado ao inventário da mensagem
-- [x] Correções da revisão em **commit separado** (`cc24304`), de propósito — o histórico mostra que
+- [x] Correções da revisão em **commit separado** (`ee0bd72`), de propósito — o histórico mostra que
       a revisão aconteceu e o que ela mudou
 - [x] `gh repo create EnricoPesso/painel-cuidado --private --source=. --remote=origin --push`, com
       `--private` **explícito** → **https://github.com/EnricoPesso/painel-cuidado**
@@ -427,7 +427,7 @@ A Sessão 002 afirma que cobrir só duas áreas deixaria **"três"** áreas bin�
   *Herdado da Sessão 002 — 1 sessão em aberto.*
 - `files.zip` continua na raiz (agora ignorado por `*.zip`). O crítico o abriu: seis documentos do
   projeto, sem segredo e sem dado de terceiro, mas é cópia congelada que **já divergiu** — não tem
-  06, CLAUDE, README nem sessões. Apagar; o commit `b5cadf4` é a cópia autoritativa.
+  06, CLAUDE, README nem sessões. Apagar; o commit `abf03e3` é a cópia autoritativa.
 
 ### Próximos passos
 1. Criar o **ruleset em `main`** antes de adicionar qualquer colaborador.
@@ -536,3 +536,75 @@ hooks das lentes, cometida por mim minutos depois de lê-la — e que só aparec
 3. **Coletar 5 golpes brasileiros reais**, redigidos antes de tocar a pasta, e testar o classificador.
 4. Rodar o Sprint 0: entrevista **E1**, roteiro A.
 5. Setup Next.js + Supabase e **rodar cada comando da 5.1 de verdade**.
+
+---
+
+## Sessão 005 — 2026-08-10
+
+**Objetivo:** decidir a questão da proteção de branch e fechar a lacuna do lado do servidor.
+**Sprint:** 0
+
+### Ferramental utilizado (Regra 1)
+- `gh api` / `gh repo edit`. A verificação prévia foi o trabalho principal desta sessão, não a
+  execução.
+
+### Plano (Regra 2)
+- Verificar o que a abertura do repositório exporia · tornar público · ativar secret scanning, push
+  protection e ruleset · corrigir a documentação que afirmava que o ruleset era impossível.
+- Etapa DEV: Planner ☐ · Coder ☐ · Tester ☑ · Reviewer ☐
+
+### Ações executadas
+- [x] **Antes de publicar**, testados por API os SHAs órfãos deixados pela reescrita do trailer:
+      `65cc9c1` (o único que continha o e-mail pessoal) → **404, nunca chegou ao GitHub**;
+      `b5cadf4`, `cc24304`, `b5f953d` → acessíveis, mas todos já com o e-mail **noreply**
+- [x] Corrigidas 3 referências a SHAs órfãos em `sessões.md` — a reescrita do trailer as invalidou e
+      ponteiro para commit inexistente é referência quebrada
+- [x] Repositório → **público**
+- [x] Secret scanning → `enabled` · Push protection → `enabled`
+- [x] Ruleset **`Protege main`** (id 20656537) → `active`: exige pull request · bloqueia
+      `non_fast_forward` · bloqueia `deletion`
+- [x] `README.md` e `.githooks/pre-push` corrigidos — ambos afirmavam que o ruleset era impossível,
+      o que virou **falso** no momento em que o repositório mudou de visibilidade
+
+### Segurança (Regra 4)
+- Superfície de ataque: **o repositório passou de privado a público — a mudança mais exposta desta
+  série.** O que um atacante ganha: leitura de documentos de produto e de processo. Custo: zero. Foi
+  aceito porque não há segredo (varredura: zero ocorrências) nem dado de terceiro, e porque a
+  política escrita impede que passe a haver. Em troca fechou-se uma lacuna maior: até aqui **não
+  existia nenhuma defesa do lado do servidor**.
+- Lentes rodadas: nenhuma nova. A verificação foi direta e executável.
+- Regime medido: 4 SHAs órfãos testados por API antes de publicar; ruleset provado contra
+  `push --no-verify` direto em `main`.
+
+### Suítes (Regra 5)
+- `gh api .../commits/<sha>` × 4 → 1 inacessível (o que importava), 3 acessíveis e limpos
+- Push direto em `main` com `--no-verify` (contornando o hook local) → **recusado pelo servidor**
+- Tentativas: 1
+
+### Decisões tomadas
+- **Repositório público** — **motivo:** é o que torna gratuitos o ruleset, o secret scanning com push
+  protection e a revogação automática de chave por Anthropic e Supabase, todos indisponíveis em
+  privado no plano gratuito. Público aqui é decisão de conforto, não de segurança: o conteúdo é
+  documentação de produto e de processo, e a política de dado pessoal continua valendo integralmente
+  — ela é o que mantém o repositório publicável.
+- **Verificar os SHAs órfãos ANTES de publicar, não depois** — **motivo:** force-push não apaga
+  objeto no GitHub imediatamente; URLs antigas continuam servindo por meses. Se o commit com o
+  e-mail pessoal tivesse chegado ao servidor, tornar público o exporia por uma porta que ninguém
+  olha. Ele não chegou — mas isso era hipótese até ser medido.
+
+### Problemas em aberto
+- ⚠️ **`--no-verify` continua desligando o `pre-commit`**, e a push protection do GitHub varre
+  credencial, **não dado pessoal**. Para nome, telefone e citação literal a única defesa continua
+  sendo o hook local mais a revisão humana. É a lacuna que sobra, e ela é conhecida.
+- ⚠️ **Meta for Developers: o dono não está conseguindo nem entrar na plataforma.** Se o acesso não
+  se resolver, o Plano B (Telegram Bot API, trocando o adaptador em `/lib/canal`) deixa de ser plano
+  B e vira decisão de produto — com impacto no argumento central do pitch, que é "ela usa o WhatsApp
+  que já tem". *Prazo: decidir antes do Sprint 2.*
+- ⚠️ **Comandos da 5.1 ainda verificados só por documentação.** *Herdado da Sessão 002 — 3 sessões.*
+- `files.zip` continua na raiz, ignorado e divergente. Apagar.
+
+### Próximos passos
+1. **Destravar o acesso ao Meta for Developers** — caminho crítico, agora com risco materializado.
+2. **Coletar 5 golpes brasileiros reais**, redigidos antes de tocar a pasta.
+3. Rodar o Sprint 0: entrevista **E1**, roteiro A.
+4. Setup Next.js + Supabase e rodar cada comando da 5.1 de verdade.
