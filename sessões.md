@@ -288,3 +288,130 @@ Sessão 001.
 3. Rodar o Sprint 0: entrevista 1 com a cuidadora familiar mais próxima (roteiro A).
 4. `git init` + repo no GitHub, antes de existir código para versionar.
 5. Setup Next.js + Supabase e **rodar cada comando da 5.1 de verdade**, registrando o resultado.
+
+---
+
+## Sessão 003 — 2026-08-10
+
+**Objetivo:** criar o repositório Git e submetê-lo à revisão adversarial da Regra 4.3 **antes** do
+primeiro push.
+**Sprint:** 0
+
+### Ferramental utilizado (Regra 1)
+- **Workflow multiagente**: 4 lentes adversariais independentes + 1 crítico de completude, com
+  perspectivas distintas (exfiltração de segredo · dado pessoal/LGPD · contradição entre peças ·
+  completude técnica contra a documentação oficial).
+- MCP **context7** — usado pela lente técnica para comparar o `.gitignore` com os templates oficiais
+  do `create-next-app`, do Supabase CLI e da Vercel.
+- `git check-ignore -q` como instrumento de prova, por **código de saída** e não por presença de
+  saída — `-v` também imprime quando quem casa é uma **negação**, e ler isso como "ignorado" é falso
+  positivo fácil.
+
+### Plano (Regra 2)
+- Criar repo local → `.gitignore`/`.env.example`/`README.md` → commit → **lentes adversariais** →
+  aplicar achados → só então criar o remoto privado e empurrar.
+- Etapa DEV: Planner ☐ · Coder ☐ · Tester ☐ · Reviewer ☑ — o papel de Reviewer foi exercido pelas
+  lentes e pelo crítico, que **não escreveram** o que julgaram (Regra 2.2).
+
+### Ações executadas
+- [x] `git init -b main`, `.gitignore`, `.env.example`, `README.md` → commit `65cc9c1`
+- [x] Sessão interrompida com o crítico em execução; retomada lendo o disco **antes** de redespachar
+      (Lição 6) → 4 lentes já haviam concluído e o trabalho estava salvo, não relatado
+- [x] Workflow retomado por `resumeFromRunId`: as 4 lentes voltaram do cache, só o agente morto rodou
+      de novo → **29 achados + 12 itens do crítico**
+- [x] `.gitignore` reescrito com a união das correções → **verificado por execução em 66 caminhos:
+      66/66 corretos** (11 variantes de `.env`, 20 vetores de dado pessoal, 19 arquivos legítimos que
+      **não** podem ser ignorados)
+- [x] `.env.example` → marcação `SERVIDOR APENAS` em todas as 5 variáveis de servidor, distinção
+      banco local × hospedado, `SUPABASE_ACCESS_TOKEN` acrescentado ao inventário
+- [x] `README.md` → pré-requisitos (incluindo Docker Desktop), setup em duas etapas, config por
+      clone, e a terceira regra de contribuição (citação literal)
+- [x] `CLAUDE.md` → 6 correções (ver `Decisões tomadas`)
+
+### Segurança (Regra 4)
+- Superfície de ataque: **nenhuma exposta** — o remoto ainda não existe. O valor da sessão foi
+  fechar buracos enquanto fechar ainda é barato. `git ls-files` tem 13 arquivos, todos markdown mais
+  `.gitignore` e `.env.example`; varredura por padrão de credencial nos rastreados: **zero
+  ocorrências**.
+- Lentes rodadas: **4 + 1 crítico**. Veredito: `quebrou: true` nas quatro, unânime. O crítico validou
+  os 29 achados reexecutando `git check-ignore` no repositório real e **rejeitou 4** — dois
+  duplicados e duas severidades infladas.
+- Regime medido: 90 caminhos hipotéticos testados um a um pela lente de segredos (37 ignorados, 53
+  passaram); 66 caminhos na verificação final da correção.
+
+### Suítes (Regra 5)
+- **Nenhuma** — não existe código. A prova desta sessão foi `git check-ignore` por código de saída.
+- Tentativas: 1 — a única "falha" foi **erro do instrumento, não do arquivo**: classifiquei
+  `app/build/page.tsx` e `docs/out/x.md` como "deve ignorar" quando o correto é passarem (era
+  justamente a correção de ancorar `/build/` e `/out/` na raiz). Evidência declarada antes de mexer
+  no teste, conforme a Regra 5.4.
+
+### Decisões tomadas
+- **O push foi SEGURADO até a revisão terminar** — **motivo:** segredo que chega ao remoto está
+  queimado, e dado pessoal de terceiro que chega ao remoto é **irreversível**. Era a última janela
+  em que a correção custava um `git commit --amend` em vez de `git filter-repo` com force-push sobre
+  o clone de todo mundo.
+- **Bloco de dado pessoal deliberadamente mais largo que o de segredos** — **motivo:** a assimetria
+  acima. Não existe rotacionar o nome de uma senhora de 78 anos.
+- **Tabela 5.1.1 corrigida de 5 para 8 linhas, com o mecanismo de prova por área** — **motivo:** ela
+  afirmava cobrir "exatamente as áreas de veredito binário" e cobria 5 de 8, rotulando "regras de
+  severidade" como **4.6.7**, que é *entrega do alerta*. Quem a usasse como prova de cobertura
+  marcaria como coberta a área que o próprio documento chama de "o modo de falha que nega a proposta
+  de valor". Duas das que faltavam (4.6.4 e 4.6.8) são justamente as que a Regra 4.4 proíbe provar
+  por teste manual.
+- **Docker desambiguado em CLAUDE.md** — **motivo:** a Regra 5.1 exige `supabase start`, que precisa
+  de Docker, enquanto "fora de propósito" listava Docker sem qualificar. Eram duas linhas corretas se
+  anulando aos pares — Lição 9. "Fora de propósito" é Docker **como arquitetura de deploy**; Docker
+  Desktop local é pré-requisito.
+- **Regra 3.4: identificador passa a ser E1–E6, e citação literal fica fora do repositório** —
+  **motivo:** *"perfil, não nome completo"* autorizava o primeiro nome, e regra negativa sempre deixa
+  passar o que não lembrou de listar. `sessões.md` é rastreado, de atualização obrigatória e de
+  leitura obrigatória: o dado seria reexposto para sempre.
+- **Regra 4.3 passa a disparar em entrega só de documentação** — **motivo:** o achado mais sutil da
+  revisão. As Sessões 001 e 002 declararam "lentes rodadas: nenhuma" por serem de documentação — e
+  documentação é exatamente o único caminho pelo qual dado pessoal real entra neste repositório.
+  O portão não disparava justamente quando era necessário.
+- **Hook `pre-commit` NÃO foi instalado** — **motivo:** duas lentes o propuseram como "a única defesa
+  mecânica"; o crítico **executou** os dois e ambos **recusam o próprio commit que os instala** (o
+  regex casa a própria linha-fonte). O da lente de dados pessoais ainda recusaria todo commit futuro
+  que editasse `05-roteiros-entrevista.md`, arquivo já rastreado que contém os literais procurados —
+  e o caminho de menor resistência que isso ensina é `git commit --no-verify`, que mata o hook para
+  sempre. Instalar depois, com escopo restrito e com o teste de aceitação de três commits.
+
+### Correção de registro
+A Sessão 002 afirma que cobrir só duas áreas deixaria **"três"** áreas binárias descobertas. São
+**seis** (8 − 2). O erro está preservado acima de propósito; a aritmética correta é esta.
+
+### Problemas em aberto
+- ⛔ **O repositório remoto ainda não existe** — quatro decisões do dono travam o push (conta de
+  destino, e-mail no metadado, `CLAUDE-TEMPLATE.md`, política de IA da disciplina).
+- ⚠️ **`gh` diz uma coisa e o token é de outra.** `gh auth status` exibe `Jairzera`; `gh api user`
+  devolve `EnricoPesso` (id 176525973). O repo nasceria em `github.com/EnricoPesso/…` — e repositório
+  privado com owner errado devolve **404**, indistinguível de "não existe", numa entrega de nota.
+- ⚠️ **E-mail pessoal no metadado imutável do commit `65cc9c1`.** A conta do GitHub esconde o e-mail
+  (`gh api user` → `email: null`); o commit o expõe. Se o repositório for aberto no fim do semestre,
+  a API de commits o serve em texto puro. Hoje: dois comandos. Depois do push: `filter-repo`.
+- ⚠️ **`main` sem proteção e sem PR.** A Regra 4.3 e a 5.1 falam em "antes do merge" três vezes, e
+  não vai existir evento de merge. Criar ruleset em `main` (disponível em repo privado no plano
+  gratuito) logo após criar o remoto e **antes** de adicionar o colega como colaborador.
+- ⚠️ **`CLAUDE-TEMPLATE.md` está commitado com `pytest -q` e `ruff check` na tabela 5.1.** Num
+  projeto TypeScript, quem procurar "5.1" pode achar o arquivo errado — "TEMPLATE" soa canônico.
+  Mitigado por uma linha de aviso no `README.md`, mas a decisão de manter ou remover é do dono.
+- ⚠️ **A mensagem do commit `65cc9c1` se apresenta como inventário e omite `CLAUDE-TEMPLATE.md`**
+  (411 linhas). Corrigir por `--amend` antes do push.
+- ⚠️ **Política de IA da disciplina não verificada.** O commit inicial traz `Co-Authored-By: Claude`.
+  Não se trata de remover para esconder — trata-se de declarar no formato que o Ibmec exige e **onde
+  o avaliador olha** (seção no README e no relatório), porque ninguém lê trailer de commit.
+- `files.zip` foi aberto pelo crítico: contém seis dos documentos do projeto, sem segredo e sem dado
+  de terceiro. É cópia congelada que **já divergiu** (não tem 06, CLAUDE, README nem sessões).
+  Apagar — o commit `65cc9c1` é a cópia autoritativa.
+
+### Próximos passos
+1. **Responder as quatro decisões travadas** e então: `gh repo create <owner>/<nome> --private
+   --source=. --remote=origin --push`, com `--private` **explícito** — nunca aceitar o prompt
+   interativo.
+2. Criar o ruleset em `main` antes de adicionar qualquer colaborador.
+3. **Cadastro no Meta for Developers** — segue sendo o caminho crítico do projeto.
+4. Rodar o Sprint 0: entrevista E1, roteiro A.
+5. Instalar o hook `pre-commit` com escopo restrito, com o teste de aceitação de três commits
+   (instalar o hook · editar `05-roteiros-entrevista.md` · tentar commitar um segredo de teste).

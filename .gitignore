@@ -1,54 +1,153 @@
 # ─────────────────────────────────────────────────────────────
-# Segredos — Regra 4.5 do CLAUDE.md
-# Segredo que chega ao remoto está QUEIMADO: rotacione, não "remova do commit".
+# SEGREDOS — Regra 4.5 do CLAUDE.md
+# Segredo que chega ao remoto está QUEIMADO: rotacione na origem,
+# não "remova do commit".
+#
+# O bloco é largo de propósito. O par `.env` + `.env.*` que estava aqui antes
+# deixava passar 11 variantes reais — entre elas `.env - Cópia`, que o Explorer
+# do Windows pt-BR cria sozinho num Ctrl+C/Ctrl+V, e `env.local` sem o ponto.
 # ─────────────────────────────────────────────────────────────
 .env
-.env.*
+.env*
+*.env
+env
+env.*
+env-*
+*env*.local
+*env*.txt
+.envrc
+.env~
 !.env.example
+
 *.pem
 *.key
 service-account*.json
+credential*.json
+secret*.json
+*.p12
+*.pfx
+*.jks
+*.crt
+*.csr
+.pgpass
+.psql_history
 
 # ─────────────────────────────────────────────────────────────
-# Dados de entrevista — Sprint 0
-# As entrevistas são gravadas sob a promessa explícita "não vai sair daqui"
-# (05-roteiros-entrevista.md). São dados pessoais de terceiros: áudio, transcrição
-# e notas com nome NUNCA entram no repositório, nem que ele seja privado.
-# O que entra em sessões.md é o PERFIL e a hipótese movida — nunca a pessoa.
+# DADO PESSOAL DE TERCEIRO — Sprint 0 e corpus de golpe
+#
+# Assimetria que justifica a largura deste bloco: segredo vazado se ROTACIONA;
+# dado pessoal de terceiro vazado é IRREVERSÍVEL. As entrevistas são gravadas
+# sob a promessa dita em voz alta "não vai sair daqui"
+# (05-roteiros-entrevista.md), e os prints de golpe carregam número, nome e
+# foto de perfil de quem nunca consentiu em nada.
+#
+# A regra não é a lista de extensões abaixo — é: NENHUM binário ou documento
+# entra sem um `git add -f` consciente. A lista só torna o default seguro.
+#
+# ATENÇÃO: em Next.js, /public é servido na INTERNET. Print em public/ sai do
+# repositório privado e vira URL pública no deploy.
 # ─────────────────────────────────────────────────────────────
+entrevista*
+Entrevista*
+transcri*
+Transcri*
+gravac*
+gravaç*
+Gravac*
+Gravaç*
 entrevistas/
 transcricoes/
+prints/
+corpus/
+golpes/
+
+Captura de tela*
+WhatsApp Image*
+WhatsApp Video*
+Conversa do WhatsApp*
+WhatsApp Chat*
+IMG-*-WA*
+
+# Áudio e vídeo (entrevista presencial e remota)
 *.mp3
 *.m4a
 *.wav
 *.ogg
 *.opus
+*.aac
+*.amr
+*.3gp
+*.flac
+*.mp4
+*.mov
+*.mkv
+*.webm
+
+# Transcrição automática de Meet/Zoom — texto puro com o nome de quem fala
+*.srt
+*.vtt
+*.sbv
+
+# Imagem — nenhuma extensão estava coberta antes, e o projeto MANDA coletar prints
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.gif
+
+# Documento — o formato em que a ficha de campo realmente é preenchida
+*.docx
+*.doc
+*.odt
+*.pdf
+*.xlsx
+*.xls
+*.ods
+*.csv
+~$*
+*.zip
+
+# ─────────────────────────────────────────────────────────────
+# DADO DO BANCO — mesma categoria das entrevistas (Regra 4.6.6)
+# Medicação, adesão e mensagens encaminhadas são dados sensíveis de uma
+# pessoa real. Um dump é a mesma exposição das entrevistas por outra porta.
+# ─────────────────────────────────────────────────────────────
+dump*.sql
+backup*.sql
+*.dump
+*.backup
+*.sql.gz
+/dumps/
 
 # ─────────────────────────────────────────────────────────────
 # Node / Next.js
+# Padrões de build ANCORADOS na raiz: sem a âncora, uma pasta `build/` ou
+# `out/` em qualquer profundidade some do commit em silêncio.
 # ─────────────────────────────────────────────────────────────
 node_modules/
 .pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
+!.yarn/plugins
 !.yarn/releases
 !.yarn/versions
 
-.next/
-out/
-build/
-dist/
+/.next/
+/out/
+/build/
+/dist/
 
 *.tsbuildinfo
 next-env.d.ts
 
-# Testes
 coverage/
 .vitest/
-/playwright-report/
-/test-results/
-/blob-report/
+.turbo/
+playwright-report/
+test-results/
+blob-report/
 
 # ─────────────────────────────────────────────────────────────
 # Vercel
@@ -56,29 +155,53 @@ coverage/
 .vercel
 
 # ─────────────────────────────────────────────────────────────
-# Supabase CLI — estado local, nunca versionado.
-# ATENÇÃO: supabase/migrations/ e supabase/config.toml SÃO versionados.
-# Sem eles não há como reconstruir o banco, e a Regra 5 exige
-# `supabase migration up` em banco local real.
+# Supabase — estado local, nunca versionado.
+# ATENÇÃO: supabase/migrations/, supabase/config.toml e supabase/seed.sql SÃO
+# versionados de propósito; sem eles não há como reconstruir o banco, e a
+# Regra 5.1 exige `supabase migration up`.
+# Em troca: NENHUMA migration contém chave literal, e `config.toml` usa
+# `env(VAR)` em todo campo de segredo. O CLI aceita o literal calado; o
+# revisor não.
 # ─────────────────────────────────────────────────────────────
-supabase/.temp/
-supabase/.branches/
+supabase/.temp
+supabase/.branches
+.supabase/
 
 # ─────────────────────────────────────────────────────────────
 # Ferramentas e SO
+# `.mcp.json` é project-scoped e nasce na raiz para ser compartilhado — é
+# exatamente por isso que ele não pode carregar valor literal. Config de MCP
+# referencia segredo por `${VAR}`, nunca pelo valor.
 # ─────────────────────────────────────────────────────────────
 .remember/
-files.zip
+.claude/settings.local.json
+.claude/*.local.*
+.claude/workflows/
+.mcp.json
+.cursor/mcp.json
+
+.history/
+.vs/
+*.code-workspace
+*.bak
+
+.idea/*
+!.idea/deno.xml
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
 
 .DS_Store
 Thumbs.db
 desktop.ini
 
-.idea/
-.vscode/*
-!.vscode/extensions.json
-
 *.log
+logs/
+nohup.out
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

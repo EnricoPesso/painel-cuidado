@@ -74,8 +74,14 @@ apresentação.
 | Jobs agendados | **Vercel Cron** |
 | Hospedagem · Repo | **Vercel** · **GitHub** |
 
-**Fora de propósito:** app mobile nativo · microsserviços, filas, Docker, Kubernetes · Open Finance
-(Pluggy/Belvo). Complexidade aqui não impressiona banca — atrapalha entrega.
+**Fora de propósito:** app mobile nativo · microsserviços, filas, **Docker como arquitetura de
+deploy** (containerizar a aplicação), Kubernetes · Open Finance (Pluggy/Belvo). Complexidade aqui não
+impressiona banca — atrapalha entrega.
+
+> **Docker Desktop continua sendo pré-requisito _local_**, porque o `supabase start` exigido pela
+> Regra 5.1 sobe o Postgres em container. "Fora de propósito" se refere a containerizar a aplicação,
+> não a rodar o banco de desenvolvimento. Sem essa distinção, o primeiro merge que tocar schema trava
+> num pré-requisito que este mesmo documento parecia proibir.
 
 ### Arquitetura — as duas peças que carregam a tese
 
@@ -297,10 +303,27 @@ interrompida, o registro já tem de estar em disco.
 
 ### 3.4 Sessões de Sprint 0 (descoberta) também são registradas
 
-Entrevista realizada é ação executada. O registro inclui **quem** (perfil, não nome completo),
-**configuração de cuidado** (mora junto / longe / divide com irmãos / paga cuidador) e, sobretudo,
-**qual hipótese a entrevista confirmou ou derrubou**. Entrevista que não move nenhuma hipótese
-provavelmente foi conduzida apresentando a ideia — ver as regras de `05-roteiros-entrevista.md`.
+Entrevista realizada é ação executada. O registro inclui **configuração de cuidado** (mora junto /
+longe / divide com irmãos / paga cuidador) e, sobretudo, **qual hipótese a entrevista confirmou ou
+derrubou**. Entrevista que não move nenhuma hipótese provavelmente foi conduzida apresentando a ideia
+— ver as regras de `05-roteiros-entrevista.md`.
+
+**O identificador da pessoa é um código sequencial: E1 a E6.** Nunca nome, apelido, primeiro nome,
+bairro, nome do empregador, valor exato ou data exata. Idade em faixa (70–79), local em cidade, valor
+em ordem de grandeza (~R$ 3 mil). **A chave E1↔pessoa vive fora do repositório.**
+
+> A formulação anterior era *"perfil, não nome completo"* — e regra negativa sempre deixa passar o
+> que ela não lembrou de listar. Lida ao pé da letra, ela autorizava *"a Dona Maria, 78, mora sozinha
+> no Sion, filha em SP, perdeu R$ 3 mil em março"*, escrito de boa-fé e **dentro da regra**. Sob a
+> LGPD isso é pessoa identificável — bairro + idade + valor + parentesco identificam dentro do
+> prédio, da igreja e da família. `sessões.md` é rastreado, de atualização obrigatória e de leitura
+> obrigatória: o dado seria reexposto indefinidamente.
+>
+> **Citação literal nunca entra em arquivo versionado**, nem anonimizada. O campo "CITAÇÃO MAIS
+> FORTE (palavras exatas)" de `05-roteiros-entrevista.md` **não é para ser preenchido dentro do
+> repositório** — uma frase idiossincrática de fala espontânea reidentifica melhor que um nome, e a
+> autorização colhida na entrevista foi para **gravar**, não para publicar. O campo "INDICAÇÕES
+> RECEBIDAS" nunca entra em nenhuma forma: essas pessoas não consentiram sequer na gravação.
 
 ### Verificação
 Uma sessão que produziu mudanças e não atualizou `sessões.md` está **incompleta**.
@@ -361,6 +384,13 @@ Respondidas **por escrito**, nunca por suposição:
 
 Em qualquer entrega que toque área de veredito binário (4.6), **antes do merge**:
 
+> **A 4.6.6 (LGPD) dispara também em entrega SÓ DE DOCUMENTAÇÃO.** "Entrega" e "merge" são
+> vocabulário de código, e por isso as Sessões 001 e 002 declararam, ambas, *"lentes rodadas:
+> nenhuma"* — eram sessões de documentação. Mas o único momento em que dado pessoal real entra neste
+> repositório é exatamente uma sessão de documentação: colar um trecho de entrevista em `sessões.md`.
+> **Commit que toca `.md` durante o Sprint 0 exige as três linhas de declaração da 4.6.** Nenhum dos
+> comandos da Regra 5.1 olha para um `.md`; aqui o portão é a única defesa.
+
 ```
    desenho / código pronto
             ↓
@@ -401,6 +431,27 @@ grader pode ser derrubado por duas lentes independentes rodando depois.
 
 - **Segredos:** nada de credencial no repositório. Segredo que vazou está **queimado** — rotaciona,
   não se "remove do commit".
+- **A assimetria que decide a largura de toda defesa:** segredo vazado se **rotaciona**; dado pessoal
+  de terceiro vazado é **irreversível**. Não existe rotacionar o nome de uma senhora de 78 anos. Por
+  isso o bloco de dado pessoal do `.gitignore` é deliberadamente mais largo que o de segredos, e por
+  isso a regra ali não é uma lista de extensões: **nenhum binário ou documento entra sem um
+  `git add -f` consciente.**
+- **`.env.example` é arquivo RASTREADO.** Valor real colado nele não é barrado por nada — nem pelo
+  `.gitignore` (que não afeta arquivo rastreado), nem pelo secret scanning do GitHub, que em
+  repositório **privado** depende de plano pago, e cuja revogação automática só roda no público. Um
+  `git commit -am` o leva junto sem mostrar arquivo novo nenhum. Só placeholder.
+- **Nenhuma migration contém chave literal.** `supabase/migrations/` é versionado por decisão, e é
+  exatamente onde a `service_role` entra sozinha: criar um Database Webhook ou `pg_cron` pelo painel
+  e depois rodar `supabase db pull` faz o **CLI escrever a chave** dentro do SQL, sem ninguém digitar
+  nada. Webhook e job agendado autenticam por `vault.create_secret` / `current_setting`. Depois de
+  todo `db pull` ou `db diff`, varrer `supabase/` antes do `git add` — achou, é reprovação.
+- **Config de MCP referencia segredo por `${VAR}`, nunca pelo valor.** `.mcp.json` é project-scoped,
+  nasce na raiz e é feito para ser compartilhado com o time — é por isso mesmo que não pode carregar
+  literal. O token `sbp_` da Management API vale para **todos** os projetos da conta, não só este.
+- **`NEXT_PUBLIC_` é decisão de segurança, não de conveniência.** Variável com esse prefixo é inlinada
+  em `.next/static` e servida a todo visitante. Como `.next/` é ignorado pelo git, esse vazamento
+  **não aparece em diff nenhum** e mantém toda a Regra 5.1 verde. Só as duas `NEXT_PUBLIC_SUPABASE_*`
+  podem levar o prefixo.
 - **Erro nunca ensina o atacante.** Status ≥ 500 não ecoa mensagem interna. Erro de infraestrutura em
   rota pública é reconhecimento de graça.
 - **Dado do cliente é hostil por definição** — inclusive cabeçalhos de proxy, user-agent e
@@ -475,6 +526,13 @@ não improvise, não contorne, não desabilite o teste.
 | **Next.js / TypeScript** (app + API routes + `/lib`) | `npx vitest run` · `npx eslint .` · `npx tsc --noEmit` |
 | **Migrações Supabase** | `supabase migration up` em **banco local real** (`supabase start`), depois `supabase gen types --lang typescript --local` e `npx tsc --noEmit` para provar que o schema e o código continuam de acordo |
 | **Build de produção** | `npx next build` — antes de qualquer merge que toque rota, layout ou config |
+| **Varredura do bundle** | `grep -rlE 'sk-ant-\|EAA[A-Za-z0-9]{20,}\|service_role\|sb_secret_' .next/static && exit 1` — achou, é **reprovado**, e a chave está queimada: rotacione na origem. Executável a partir do momento em que existir `npx next build` |
+
+**Onde o "antes do merge" acontece:** nenhum commit entra em `main` direto. A declaração das três
+linhas da Regra 4.6 e o resultado das suítes vão **no corpo do PR**. Sem PR não há momento em que
+alguém pare para escrever a declaração, não há artefato para o Reviewer da Regra 2.2 julgar, e o
+portão da Regra 4.3 não tem dobradiça — a invariante volta a morar na disciplina do programador, que
+é o que a Regra 4.5 proíbe.
 
 Se a mudança toca mais de uma stack, **todas** as suítes rodam. *"Não mexi nisso"* não dispensa
 rodar quando há import, contrato ou schema compartilhado no meio. Aqui isso é literal: o tipo gerado
@@ -490,24 +548,46 @@ pelo Supabase é importado pelo código do painel — mexer no schema **é** mex
   entrega**, nunca omitido para a suíte parecer completa.
 - `supabase db reset` **apaga o banco local**. Use `supabase migration up` para aplicar pendentes; o
   reset só quando a intenção for justamente recriar do zero.
+- **`supabase migration up` aplica no banco LOCAL, não no hospedado.** Provar o schema localmente e
+  testar o painel contra o projeto hospedado é provar um schema e exercitar outro. Migrar o hospedado
+  é `supabase db push`, e é **decisão do dono**, não passo de setup.
+- **Script que consome caminho do Git usa `-z`.** Por padrão o Git imprime `sessões.md` como
+  `sess\303\265es.md` (`core.quotepath`), então um `grep 'sessões.md'` sobre a saída devolve **zero**
+  — em silêncio, sem erro. Qualquer hook ou CI que verifique "o commit atualizou `sessões.md`?" tem
+  de usar `git diff --name-only -z`, que emite o byte cru. Em cada clone: `git config --local
+  core.quotepath false`. Não renomeie o arquivo — o índice já o guarda em NFC, as referências
+  apontam para ele, e o risco de normalização NFC/NFD é teórico (o Git se auto-configura no único
+  sistema que produz NFD).
 
 ### 5.1.1 O que é coberto por teste automatizado
 
 `06-stack-tecnica.md` deixou "testes automatizados extensivos" fora de propósito — e está certo: não
 há problema de escala aqui e cobertura ampla custaria sprint sem comprar segurança. Mas *"cubra o
-classificador e as regras de severidade"* é menos do que a Regra 4.6 exige. **A resolução é cobrir
-exatamente as áreas de veredito binário**, que são poucas e são funções puras em `/lib`:
+classificador e as regras de severidade"* é menos do que a Regra 4.6 exige. **A resolução é cobrir as
+oito áreas de veredito binário**, cada uma pelo mecanismo que de fato a prova:
 
-| Cobertura obrigatória | Por quê |
-|---|---|
-| Classificador — **incluindo o fallback** de API caída, timeout e JSON inválido | 4.6.1 |
-| Regras de severidade do motor de eventos | 4.6.7 |
-| Autorização: `nivel_permissao` e o que cada nível **não** enxerga | 4.6.3 |
-| Criação de vínculo filho ↔ idoso | 4.6.2 |
-| Verificação de assinatura do webhook | 4.6.5 |
+| Cobertura obrigatória | Área | Mecanismo |
+|---|---|---|
+| Classificador — **incluindo o fallback** de API caída, timeout e JSON inválido | 4.6.1 | Vitest, função pura em `/lib` |
+| Criação de vínculo filho ↔ idoso | 4.6.2 | Vitest |
+| Autorização: `nivel_permissao` e o que cada nível **não** enxerga | 4.6.3 | Vitest |
+| Palavra-código: hash, ausência em log, comparação de **tempo constante** | 4.6.4 | Vitest |
+| Verificação de assinatura do webhook | 4.6.5 | Vitest |
+| Commit que toca `.md` durante o Sprint 0 | 4.6.6 | Ver Regra 4.3 — o portão dispara em entrega só de documentação |
+| Enfileiramento e entrega do alerta, incluindo retry e falha do provedor | 4.6.7 | Vitest + teste de integração |
+| Limite do webhook sob **flood sustentado** e 40 requisições simultâneas | 4.6.5 + 4.6.8 | Regra 4.4 — teste manual **não conta** aqui |
+
+Regras de severidade do motor de eventos também são cobertas — vêm de `06-stack-tecnica.md`
+("onde o bug é silencioso e caro"), não de uma área 4.6.
 
 Todo o resto — telas, formulários, navegação — é **teste manual declarado**. Isso não é ressalva: é
 escopo negativo escrito, e o que a Regra 2 chama de declarar o que não foi entregue.
+
+> **Por que a tabela cresceu de 5 para 8 linhas:** a versão anterior afirmava cobrir "exatamente as
+> áreas de veredito binário" e cobria 5 de 8, rotulando "regras de severidade" como 4.6.7 — que é
+> *entrega do alerta*. Quem usasse a tabela como prova de cobertura marcaria como coberta justamente
+> a área descrita como "o modo de falha que nega a proposta de valor". Duas das três que faltavam
+> (4.6.4 palavra-código, 4.6.8 custo) são as que a Regra 4.4 proíbe provar por teste manual.
 
 ### 5.2 As três tentativas
 

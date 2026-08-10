@@ -30,7 +30,7 @@ entrevistas.
 
 | Documento | Conteúdo |
 |---|---|
-| [`CLAUDE.md`](./CLAUDE.md) | **As regras operacionais.** Leia antes de contribuir |
+| [`CLAUDE.md`](./CLAUDE.md) | **As regras operacionais deste projeto.** Leia antes de contribuir |
 | [`sessões.md`](./sessões.md) | Histórico de trabalho ← **ler sempre ao iniciar** |
 | [`00-README.md`](./00-README.md) | Índice, as três decisões, pendências de pesquisa |
 | [`01-visao-produto.md`](./01-visao-produto.md) | Problema, solução, personas, escopo, mercado |
@@ -39,6 +39,7 @@ entrevistas.
 | [`04-benchmark-iberoamerica.md`](./04-benchmark-iberoamerica.md) | Espanha, México, Colômbia |
 | [`05-roteiros-entrevista.md`](./05-roteiros-entrevista.md) | Roteiros do Sprint 0 |
 | [`06-stack-tecnica.md`](./06-stack-tecnica.md) | Stack, modelo de dados, estrutura de pastas |
+| [`CLAUDE-TEMPLATE.md`](./CLAUDE-TEMPLATE.md) | ⚠️ **Não é o arquivo de regras deste projeto** — molde vazio e reutilizável. Os comandos da Regra 5.1 nele são exemplos de outra stack |
 
 ---
 
@@ -51,24 +52,63 @@ Justificativa de cada escolha em [`06-stack-tecnica.md`](./06-stack-tecnica.md).
 
 ---
 
+## Pré-requisitos
+
+- **Node.js** LTS
+- **Supabase CLI** — exigido pela Regra 5.1 antes de qualquer merge que toque schema
+- **Docker Desktop** — o `supabase start` sobe o Postgres local em container
+
+> Sobre o Docker: `06-stack-tecnica.md` lista Docker em "fora de propósito", e está certo — isso se
+> refere a **containerizar a aplicação** como arquitetura de deploy, que continua fora. Docker
+> Desktop como pré-requisito **local** do Supabase CLI é outra coisa, e é obrigatório.
+
 ## Setup
 
 ```bash
+# 1. app
 cp .env.example .env.local   # preencha; nunca commite
 npm install
 npm run dev
+
+# 2. banco local — exigido pela Regra 5.1 antes de qualquer merge
+supabase start               # imprime URL e chaves LOCAIS; use essas no .env.local
+supabase migration up
+supabase gen types --lang typescript --local > lib/database.types.ts
 ```
 
-Comandos obrigatórios antes de qualquer merge estão na **Regra 5.1** do
-[`CLAUDE.md`](./CLAUDE.md).
+> Os passos acima só funcionam a partir do item 3 da ordem de setup (repo + Next.js). **Hoje, em
+> Sprint 0, `npm install` falha com ENOENT — é esperado**, ainda não existe `package.json`.
+
+**`supabase migration up` aplica no banco LOCAL, não no hospedado.** Provar o schema localmente e
+testar o painel contra o projeto hospedado é provar um schema e exercitar outro. Migrar o hospedado
+é `supabase db push`, e é decisão do dono — não passo de setup.
+
+Comandos obrigatórios antes de qualquer merge: **Regra 5.1** do [`CLAUDE.md`](./CLAUDE.md).
+
+## Configuração de cada clone
+
+```bash
+git config --local user.email "SEU_ID+SEU_LOGIN@users.noreply.github.com"
+git config --local core.quotepath false
+```
+
+A primeira linha mantém e-mail pessoal fora do metadado imutável dos commits. A segunda faz o Git
+imprimir `sessões.md` legível — por padrão ele emite `sess\303\265es.md`, e qualquer script ou CI que
+procure o nome do arquivo devolve zero resultados **em silêncio**. Script que consome caminho do Git
+deve usar `-z` (`git diff --name-only -z`), que ignora essa configuração.
 
 ---
 
-## Duas regras que valem para qualquer contribuição
+## Três regras que valem para qualquer contribuição
 
-**Dados de entrevista não entram neste repositório.** Áudio, transcrição e notas com nome são dados
-pessoais de terceiros, gravados sob a promessa explícita de que não circulariam. O que entra em
-`sessões.md` é o *perfil* e a hipótese que a entrevista moveu — nunca a pessoa.
+**1. Dados de entrevista não entram neste repositório.** Áudio, transcrição, print de golpe e notas
+com nome são dados pessoais de terceiros, gravados sob a promessa explícita de que não circulariam.
+O identificador que entra em `sessões.md` é **E1 a E6** — nunca nome, apelido, bairro, valor exato ou
+data exata. A chave E1↔pessoa vive fora do repositório.
 
-**Nenhuma afirmação de mercado sem fonte.** E, ao falar de concorrentes, use *"não identificamos"* —
-nunca *"não existe"*.
+**2. Citação literal nunca entra em arquivo versionado**, nem anonimizada. O que entra é a paráfrase
+e a hipótese que ela moveu. Uma frase idiossincrática de fala espontânea reidentifica melhor que um
+nome, e a autorização dada na entrevista foi para **gravar**, não para publicar.
+
+**3. Nenhuma afirmação de mercado sem fonte.** E, ao falar de concorrentes, use *"não identificamos"*
+— nunca *"não existe"*.
