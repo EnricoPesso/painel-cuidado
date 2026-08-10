@@ -338,6 +338,10 @@ primeiro push.
 - [x] Verificado **no servidor**, não localmente: `visibility: PRIVATE` · owner `EnricoPesso` ·
       ambos os commits com e-mail noreply · 13 arquivos, sem `.claude/`, sem `files.zip`, sem
       credencial
+- [x] Trailer `Co-Authored-By` removido dos 3 commits por `filter-branch --msg-filter` +
+      `push --force-with-lease` → verificado no servidor (`0` commits citando Claude), autoria
+      preservada, `git diff` entre a história velha e a nova **vazio** (só mensagens mudaram),
+      `refs/original` e reflog limpos
 
 ### Segurança (Regra 4)
 - Superfície de ataque: **nenhuma exposta** — o remoto ainda não existe. O valor da sessão foi
@@ -408,13 +412,14 @@ A Sessão 002 afirma que cobrir só duas áreas deixaria **"três"** áreas bin�
   hoje não existe evento de merge — o portão não tem dobradiça. Criar ruleset em `main` ("Require a
   pull request" + "Block force pushes"; rulesets funcionam em repo privado no plano gratuito)
   **antes** de adicionar qualquer colaborador. *Prazo: antes do primeiro colega entrar.*
-- ⚠️ **Política de IA da disciplina não verificada.** Os commits trazem `Co-Authored-By: Claude`.
-  Não se trata de remover para esconder — trata-se de declarar no formato que o Ibmec exige e **onde
-  o avaliador olha** (seção no README e no relatório), porque ninguém lê trailer de commit.
-  *Prazo: 1 sessão.*
-- ⚠️ **Ativar na conta do GitHub:** Settings → Emails → "Keep my email addresses private" +
-  "Block command line pushes that expose my email". Com isso o próprio GitHub recusa (`GH007`)
-  qualquer push futuro que reintroduza e-mail pessoal, inclusive vindo de um colega mal configurado.
+- ⚠️ **A declaração de uso de IA não existe em lugar nenhum do projeto.** Por decisão do dono, o
+  trailer `Co-Authored-By` foi removido de todos os commits e não será usado daqui em diante. Se a
+  disciplina exigir a declaração, ela precisa existir **onde o avaliador olha** — seção no `README.md`
+  e no relatório de entrega —, não no metadado do commit. *Verificar a política do Ibmec.
+  Prazo: 1 sessão.*
+- [x] ~~Ativar na conta do GitHub: "Keep my email addresses private" + "Block command line pushes
+  that expose my email"~~ — **feito pelo dono em 2026-08-10.** O GitHub agora recusa (`GH007`)
+  qualquer push que exponha e-mail pessoal, inclusive vindo de um colega mal configurado.
 - ⚠️ **Hook `pre-commit` não instalado**, e a defesa mecânica contra dado pessoal em `.md` continua
   inexistente — hoje só existe a regra escrita. Instalar com escopo restrito e com o teste de
   aceitação de três commits. *Prazo: antes da primeira entrevista.*
