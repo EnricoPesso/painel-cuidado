@@ -87,15 +87,43 @@ Comandos obrigatórios antes de qualquer merge: **Regra 5.1** do [`CLAUDE.md`](.
 
 ## Configuração de cada clone
 
+**Obrigatório, e não é automático — o Git nunca ativa hooks sozinho:**
+
 ```bash
+git config core.hooksPath .githooks
 git config --local user.email "SEU_ID+SEU_LOGIN@users.noreply.github.com"
 git config --local core.quotepath false
 ```
 
-A primeira linha mantém e-mail pessoal fora do metadado imutável dos commits. A segunda faz o Git
-imprimir `sessões.md` legível — por padrão ele emite `sess\303\265es.md`, e qualquer script ou CI que
-procure o nome do arquivo devolve zero resultados **em silêncio**. Script que consome caminho do Git
-deve usar `-z` (`git diff --name-only -z`), que ignora essa configuração.
+A primeira linha liga os hooks versionados (abaixo). A segunda mantém e-mail pessoal fora do metadado
+imutável dos commits. A terceira faz o Git imprimir `sessões.md` legível — por padrão ele emite
+`sess\303\265es.md`, e qualquer script ou CI que procure o nome do arquivo devolve zero resultados
+**em silêncio**. Script que consome caminho do Git deve usar `-z` (`git diff --name-only -z`).
+
+### Os hooks
+
+| Hook | O que faz |
+|---|---|
+| `pre-commit` | Recusa o commit se as linhas **adicionadas** carregarem credencial ou dado pessoal de terceiro (telefone, CPF, marcador de ficha de campo) |
+| `pre-push` | Recusa push direto para `main` — a declaração da Regra 4.6 mora no corpo do PR |
+
+Os padrões vivem em `.githooks/padroes-*.txt` e `.githooks/` inteiro fica fora da varredura. Isso não
+é organização: um hook que carrega os literais que procura **casa a própria linha-fonte e recusa o
+commit que o instala** — foi medido, não suposto.
+
+> ⚠️ **Esta defesa é do lado do cliente e é mais fraca do que deveria.** O certo seria um ruleset no
+> GitHub, que ninguém contorna. Ele foi tentado e recusado: `403 — Upgrade to GitHub Pro or make this
+> repository public`. Em repositório **privado no plano gratuito não existe proteção de branch**.
+> Consequência: os hooks só valem em quem rodar o `git config` acima, e `--no-verify` os desliga.
+
+## Fluxo de trabalho
+
+```bash
+git switch -c sprint0/minha-mudanca
+git push -u origin sprint0/minha-mudanca
+gh pr create        # as três linhas da Regra 4.6 vão no CORPO do PR
+gh pr merge --squash --delete-branch
+```
 
 ---
 

@@ -1,0 +1,44 @@
+#!/bin/sh
+# Recusa push direto para main.
+#
+# Por que isto existe do lado do cliente: a Regra 4.3 e a Regra 5.1 dizem
+# "antes do merge" — e sem pull request não existe merge, logo não existe o
+# momento em que alguém para e escreve a declaração das três linhas da Regra
+# 4.6. O portão fica sem dobradiça.
+#
+# O certo seria um ruleset no GitHub, que é do lado do SERVIDOR e ninguém
+# contorna. Ele foi tentado e recusado: `403 Upgrade to GitHub Pro or make
+# this repository public`. Em repositório privado no plano gratuito não há
+# proteção de branch. Esta é a defesa disponível, e ela é mais fraca por
+# natureza: vale só em quem rodar `git config core.hooksPath .githooks`, e
+# `--no-verify` a desliga.
+#
+# Fluxo esperado:
+#   git switch -c sprint0/minha-mudanca
+#   git push -u origin sprint0/minha-mudanca
+#   gh pr create        <- as três linhas da Regra 4.6 vão no CORPO do PR
+#   gh pr merge --squash --delete-branch
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo ""
+      echo "  ABORTADO — push direto para main."
+      echo ""
+      echo "  Use branch + pull request. O corpo do PR é onde moram as três"
+      echo "  linhas que a Regra 4.6 exige:"
+      echo ""
+      echo "    Superfície de ataque: <o que um atacante ganha e quanto lhe custa>"
+      echo "    Lentes rodadas:       <quantas, e o veredito de cada uma>"
+      echo "    Regime medido:        <rajada / flood sustentado / concorrente>"
+      echo ""
+      echo "    git switch -c sprint0/minha-mudanca"
+      echo "    git push -u origin sprint0/minha-mudanca"
+      echo "    gh pr create"
+      echo ""
+      exit 1
+      ;;
+  esac
+done
+
+exit 0
