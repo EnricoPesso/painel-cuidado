@@ -608,3 +608,56 @@ hooks das lentes, cometida por mim minutos depois de lê-la — e que só aparec
 2. **Coletar 5 golpes brasileiros reais**, redigidos antes de tocar a pasta.
 3. Rodar o Sprint 0: entrevista **E1**, roteiro A.
 4. Setup Next.js + Supabase e rodar cada comando da 5.1 de verdade.
+
+---
+
+## Sessão 006 — 2026-08-10
+
+**Objetivo:** destravar o acesso ao Meta for Developers.
+**Sprint:** 0
+
+### Ferramental utilizado (Regra 1)
+- MCP **context7** — documentação oficial da Twilio (*Session Definitions*, *Content API*,
+  *Content Types Overview*), que descreve as regras da plataforma WhatsApp.
+
+### Ações executadas
+- [x] **Acesso ao Meta for Developers destravado pelo dono.** Cadastro feito marcando perfil de
+      estudante — segmentação interna da Meta, sem efeito no acesso à Cloud API
+- [x] `06-stack-tecnica.md` → nova seção "A regra das 24 horas", e a ressalva de que o Plano B
+      (Telegram) demonstra a arquitetura mas **quebra a decisão central do produto**
+- [x] `02-backlog-sprints.md` → item de aprovação de template acrescentado ao Sprint 3
+
+### Segurança (Regra 4)
+- Superfície de ataque: nenhuma alterada — mudança só de documentação.
+- Lentes rodadas: nenhuma. Sem entrega em área de veredito binário; o commit toca `.md` mas não
+  carrega dado de entrevista (Regra 4.3, gatilho de documentação).
+- Regime medido: —
+
+### Suítes (Regra 5)
+- `pre-commit` → aprovado. Tentativas: 1
+
+### Decisões tomadas
+- **A regra das 24 h entra na documentação de stack e de backlog** — **motivo:** ela é assimétrica
+  entre os sprints e ninguém tinha registrado. Fluxo **iniciado por ela** (encaminhar mensagem
+  suspeita) abre janela de 24 h e a resposta **não precisa de template**; o sistema falando com ela
+  **sem provocação** é *business-initiated* e **precisa de template aprovado pela Meta**.
+  Consequência: o **Sprint 2 não tem aprovação de conteúdo envolvida**, e o **Sprint 3 tem** — o
+  "lembrete configurável" é dependência externa com prazo, num sprint que o backlog tratava como
+  "buildável sem integração externa". O alerta ao filho não é afetado: sai por push ou e-mail.
+- **Isto reforça a ordem "dinheiro antes de saúde" por um motivo novo** — até aqui a justificativa
+  era só de mercado (oceano vermelho × whitespace). Agora há uma razão técnica: o ângulo de
+  interceptar na mensagem é o que se encaixa na regra da plataforma **sem atrito**.
+
+### Problemas em aberto
+- ⚠️ **Verificação de negócio da Meta não investigada.** Para número de teste em desenvolvimento não
+  bloqueia; para limites de produção pode exigir. Conferir quando o Sprint 2 começar, não agora.
+- ⚠️ **`--no-verify` continua desligando o `pre-commit`**, e a push protection do GitHub varre
+  credencial, não dado pessoal. *Herdado da Sessão 005.*
+- ⚠️ **Comandos da 5.1 ainda verificados só por documentação.** *Herdado da Sessão 002 — 4 sessões.*
+- `files.zip` continua na raiz, ignorado e divergente. Apagar.
+
+### Próximos passos
+1. **Coletar 5 golpes brasileiros reais**, redigidos antes de tocar a pasta, e testar o classificador.
+2. Rodar o Sprint 0: entrevista **E1**, roteiro A.
+3. Setup Next.js + Supabase e rodar cada comando da 5.1 de verdade.
+4. No início do Sprint 3 — não no fim — submeter o template do lembrete para aprovação.
