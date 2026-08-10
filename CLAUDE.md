@@ -527,6 +527,7 @@ não improvise, não contorne, não desabilite o teste.
 | **Migrações Supabase** | `supabase migration up` em **banco local real** (`supabase start`), depois `supabase gen types --lang typescript --local` e `npx tsc --noEmit` para provar que o schema e o código continuam de acordo |
 | **Build de produção** | `npx next build` — antes de qualquer merge que toque rota, layout ou config |
 | **Varredura do bundle** | `grep -rlE 'sk-ant-\|EAA[A-Za-z0-9]{20,}\|service_role\|sb_secret_' .next/static && exit 1` — achou, é **reprovado**, e a chave está queimada: rotacione na origem. Executável a partir do momento em que existir `npx next build` |
+| **Documentação** (`.md`) | `git config core.hooksPath .githooks` ativo, e o `pre-commit` passando. É a **única** defesa mecânica em sessão de documentação — nenhum dos comandos acima olha para um `.md`, e é por `.md` que dado pessoal entra |
 
 **Onde o "antes do merge" acontece:** nenhum commit entra em `main` direto. A declaração das três
 linhas da Regra 4.6 e o resultado das suítes vão **no corpo do PR**. Sem PR não há momento em que

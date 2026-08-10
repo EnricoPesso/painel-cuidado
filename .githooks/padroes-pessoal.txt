@@ -1,0 +1,6 @@
+ENTREVISTA[[:space:]]*#[[:space:]]*[0-9]
+CITAÇÃO MAIS FORTE
+INDICAÇÕES RECEBIDAS
+Perfil:[[:space:]]*\[filho cuidador
+[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}
+\(?[0-9]{2}\)?[[:space:]]?9?[0-9]{4}-[0-9]{4}

@@ -1,0 +1,72 @@
+#!/bin/sh
+# Recusa o commit se as linhas ADICIONADAS carregarem credencial ou dado pessoal
+# de terceiro. Regras 4.5 e 4.6.6 do CLAUDE.md.
+#
+# Por que os padrões vivem em .githooks/padroes-*.txt e não aqui dentro:
+# um hook que carrega os literais que procura CASA A PRÓPRIA LINHA-FONTE e recusa
+# o commit que o instala. Isso foi medido, não suposto — a primeira versão
+# proposta desta defesa era impossível de instalar. Por isso .githooks/ inteiro
+# fica fora da varredura.
+#
+# Escapar daqui é `git commit --no-verify`. Se você fizer isso, saiba o que está
+# desligando — e não desligue para "resolver depois": segredo se rotaciona, dado
+# pessoal de terceiro é irreversível.
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+CRED=".githooks/padroes-credencial.txt"
+PESS=".githooks/padroes-pessoal.txt"
+[ -f "$CRED" ] && [ -f "$PESS" ] || exit 0
+
+# .githooks/ nunca é varrido: é onde moram os padrões.
+EXCL_CRED='^\.githooks/'
+
+# Além de .githooks/, a varredura de dado pessoal ignora os documentos que
+# DEFINEM a política e por isso citam os marcadores em prosa. sessões.md NÃO
+# está aqui de propósito — é o arquivo de maior risco e o que a Regra 3 manda
+# atualizar toda sessão.
+# O `$` fica em CADA nome de arquivo, nunca no grupo: `^(\.githooks/|...)$` exigiria
+# que o caminho fosse exatamente ".githooks/" e nunca excluiria nada dentro dele.
+EXCL_PESS='^(\.githooks/|05-roteiros-entrevista\.md$|CLAUDE\.md$|README\.md$)'
+
+arquivos() {
+  git diff --cached --name-only --diff-filter=ACM -z |
+    tr '\0' '\n' |
+    grep -Ev "$1" || true
+}
+
+# Só linhas adicionadas (+), nunca o contexto nem o cabeçalho do diff.
+linhas_novas() {
+  [ -z "$1" ] && return 0
+  printf '%s\n' "$1" | tr '\n' '\0' |
+    xargs -0 -r git diff --cached -U0 -- |
+    grep -E '^\+' | grep -vE '^\+\+\+'
+}
+
+falhou=0
+
+achados_cred=$(linhas_novas "$(arquivos "$EXCL_CRED")" | grep -E -f "$CRED")
+if [ -n "$achados_cred" ]; then
+  echo ""
+  echo "  ABORTADO — algo com cara de CREDENCIAL nas linhas adicionadas:"
+  echo "$achados_cred" | sed 's/^/    /' | cut -c1-160
+  echo ""
+  echo "  Regra 4.5: segredo que chega ao remoto está QUEIMADO — rotacione na"
+  echo "  origem, não basta remover do commit."
+  falhou=1
+fi
+
+achados_pess=$(linhas_novas "$(arquivos "$EXCL_PESS")" | grep -E -f "$PESS")
+if [ -n "$achados_pess" ]; then
+  echo ""
+  echo "  ABORTADO — algo com cara de DADO PESSOAL DE TERCEIRO nas linhas adicionadas:"
+  echo "$achados_pess" | sed 's/^/    /' | cut -c1-160
+  echo ""
+  echo "  Regras 3.4 e 4.6.6: o identificador é E1 a E6. Nunca nome, telefone,"
+  echo "  CPF, citação literal ou ficha de campo preenchida. Dado pessoal de"
+  echo "  terceiro que vaza é IRREVERSÍVEL — não existe rotacionar."
+  falhou=1
+fi
+
+[ "$falhou" -eq 0 ] || echo ""
+exit "$falhou"

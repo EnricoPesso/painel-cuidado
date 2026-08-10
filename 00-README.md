@@ -18,6 +18,9 @@ Um painel para o filho adulto que unifica risco financeiro e saúde do pai idoso
 | 03 | **Benchmark Internacional** | EUA — EverSafe, Carefull, True Link, CarePredict, Sensi.AI, Medisafe |
 | 04 | **Benchmark Ibero-americano** | Espanha, México, Colômbia — Tucuvi, Kwido, Familiados, Aiudo, ANA Care |
 | 05 | **Roteiros de Entrevista** | Prontos pra levar a campo no Sprint 0 |
+| 06 | **Stack Técnica** | Stack, modelo de dados, estrutura de pastas e ordem de setup |
+| — | **`CLAUDE.md`** | As regras operacionais do projeto. Ler antes de contribuir |
+| — | **`sessões.md`** | Memória entre sessões. **Ler sempre ao iniciar** |
 
 ---
 
@@ -33,7 +36,9 @@ Um painel para o filho adulto que unifica risco financeiro e saúde do pai idoso
 
 ## Próximo passo
 
-**Rodar o Sprint 0 antes de escrever qualquer código.** Cinco entrevistas com cuidadores familiares e uma com a persona secundária, usando o documento 05.
+**Rodar o Sprint 0 antes de escrever qualquer código de produto.** Cinco entrevistas com cuidadores familiares e uma com a persona secundária, usando o documento 05.
+
+O **setup técnico corre em paralelo** — cadastro na Meta, contas e scaffold não dependem das entrevistas e o item de maior espera é justamente o cadastro. O que espera o relatório de descoberta é o Sprint 1, não o setup. Os itens técnicos estão no checklist do Sprint 0 em `02-backlog-sprints.md`.
 
 Comece pela cuidadora familiar mais próxima e peça indicação dela para as outras quatro — cuidadora familiar conhece outras cuidadoras familiares.
 

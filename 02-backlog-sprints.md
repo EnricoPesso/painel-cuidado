@@ -30,20 +30,37 @@ Dinheiro é whitespace, e o ângulo por mensagem não tem ninguém.
 
 ---
 
-## Sprint 0 — Descoberta
-*Antes de escrever qualquer código*
+## Sprint 0 — Descoberta e setup técnico, em paralelo
+*O Sprint 1 só começa com o relatório de descoberta pronto — o setup não espera por ele*
 
-**Objetivo:** transformar vivência em evidência registrada, e decidir a ordem dos Sprints 2 e 3 com dado em vez de palpite.
+**Objetivo:** transformar vivência em evidência registrada, decidir a ordem dos Sprints 2 e 3 com dado em vez de palpite, e destravar o que tem espera longa antes que ele vire caminho crítico.
 
-- [ ] Entrevista 1: cuidadora familiar da própria família (roteiro A)
+### Trilha A — Descoberta
+
+- [ ] Entrevista **E1**: cuidadora familiar da própria família (roteiro A)
 - [ ] Pedir a ela indicação de outras cuidadoras familiares — igreja, prédio, fila da geriatria
-- [ ] Entrevistas 2 a 5 com cuidadores de **configurações diferentes**: quem mora junto, quem mora longe, quem divide com irmãos, quem paga cuidador
-- [ ] Entrevista com a persona secundária (roteiro B)
+- [ ] Entrevistas **E2 a E5** com cuidadores de **configurações diferentes**: quem mora junto, quem mora longe, quem divide com irmãos, quem paga cuidador
+- [ ] Entrevista **E6** com a persona secundária (roteiro B)
 - [ ] Fechar pendências de pesquisa: estatística de golpe **recortada por idade**; verificar concorrentes brasileiros (Kinsy, Cora Saúde, linhas sênior de operadoras)
 - [ ] Definir a métrica de sucesso do MVP
 - [ ] **Decidir a ordem dos Sprints 2 e 3 com base nas entrevistas**
 
-**Entregável:** relatório de descoberta com personas validadas ou corrigidas, e a ordem dos sprints justificada.
+> **Identificador é E1 a E6, nunca nome.** A chave E1↔pessoa vive fora do repositório, e nenhuma ficha preenchida, gravação ou citação literal entra no Git. Ver Regra 3.4 do `CLAUDE.md`.
+
+### Trilha B — Setup técnico
+
+Ordenada por **espera**, não por dependência: o que demora vai primeiro.
+
+- [ ] **Cadastro no Meta for Developers** ← *caminho crítico do projeto*. A aprovação demora e trava o Sprint 2 inteiro. Começar no dia 1
+- [ ] **Coletar 5 golpes brasileiros reais** e testar o classificador contra eles. Se ele não funcionar com golpe de verdade, isso muda o produto — e tem de aparecer na semana 1, não na semana 10
+- [ ] Repositório + Next.js + Tailwind + shadcn, deploy vazio na Vercel
+- [ ] Supabase: projeto criado, schema aplicado, auth funcionando
+- [ ] Chave da API do Claude
+- [ ] Preencher a tabela da Regra 5.1 do `CLAUDE.md` **rodando cada comando de verdade** e registrar o resultado
+
+> **O corpus de golpes é redigido antes de tocar a pasta do projeto:** número por `+55 XX 9XXXX-XXXX`, nome por `<NOME>`. Ele vive como **texto**, nunca como captura de tela — um print de WhatsApp carrega número do remetente, nome do contato e foto de perfil numa imagem só.
+
+**Entregável:** relatório de descoberta com personas validadas ou corrigidas, e a ordem dos sprints justificada. Ele carrega padrões e contagens — **nunca citação literal nem nome**.
 
 ---
 

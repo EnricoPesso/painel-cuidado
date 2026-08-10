@@ -114,8 +114,20 @@ A resposta a essa pergunta vale mais que todo o benchmark internacional.
 ## Template de registro
 *Preencher no máximo 30 minutos depois da entrevista*
 
+> ⛔ **Este bloco NÃO é para ser preenchido dentro do repositório.**
+> A ficha preenchida contém citação literal, valores exatos e indicações de terceiros — dado pessoal
+> de gente que ouviu "não vai sair daqui". Preencha fora do diretório do projeto, por exemplo em
+> `%USERPROFILE%\Documentos\painel-cuidado-campo\`.
+>
+> **Identificador é E1 a E6**, nunca nome — nem o primeiro. A chave E1↔pessoa vive fora do
+> repositório, junto com as fichas. O que entra no Git é a página agregada do fechamento (contagens,
+> padrões que apareceram em 3+ entrevistas, faixas de valor) e a hipótese que cada entrevista moveu.
+>
+> O campo **INDICAÇÕES RECEBIDAS** nunca entra no repositório em nenhuma forma: essas pessoas não
+> consentiram sequer na gravação.
+
 ```
-ENTREVISTA #___          Data: ___/___/___
+ENTREVISTA E_            Data: ___/___/___
 Perfil: [filho cuidador / pessoa idosa]
 Configuração: [mora junto / mora perto / mora longe / divide com irmãos]
 
@@ -165,3 +177,9 @@ Depois das entrevistas, produza uma página respondendo:
 6. **Quanto as famílias já gastam** → ancoragem de preço em reais
 
 Essa página é o entregável do Sprint 0 e provavelmente vale mais nota que qualquer tela que você construir.
+
+> **Ela entra no repositório; as fichas não.** A página carrega contagem, padrão e faixa — nunca
+> citação literal, nome, bairro, valor exato ou data exata. Uma frase idiossincrática de fala
+> espontânea reidentifica melhor que um nome, e a autorização colhida na abertura foi para **gravar**,
+> não para publicar. Se uma citação for para o slide da banca, ela precisa de autorização específica,
+> colhida depois e por escrito.

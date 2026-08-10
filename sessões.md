@@ -439,3 +439,100 @@ A Sessão 002 afirma que cobrir só duas áreas deixaria **"três"** áreas bin�
 5. Instalar o hook `pre-commit` com escopo restrito e o teste de aceitação de três commits
    (instalar o hook · editar `05-roteiros-entrevista.md` · tentar commitar um segredo de teste).
 6. Setup Next.js + Supabase e **rodar cada comando da 5.1 de verdade**, registrando o resultado.
+
+---
+
+## Sessão 004 — 2026-08-10
+
+**Objetivo:** fechar as pendências de processo — alinhar os documentos de produto com o caminho
+crítico real, e instalar a defesa mecânica que até aqui só existia como regra escrita.
+**Sprint:** 0
+
+### Ferramental utilizado (Regra 1)
+- Nenhum agente novo — todos os achados aplicados aqui vieram da revisão adversarial da Sessão 003,
+  que já estava em disco.
+- `gh api` para tentar o ruleset; **a tentativa foi a descoberta** (ver `Decisões tomadas`).
+
+### Plano (Regra 2)
+- Corrigir 00/02/05 · tentar o ruleset em `main` · escrever e **testar** os hooks · registrar.
+- Etapa DEV: Planner ☐ · Coder ☐ · Tester ☑ · Reviewer ☐ — o teste de aceitação dos hooks foi
+  executado, não presumido.
+
+### Ações executadas
+- [x] `00-README.md` → índice completo (faltavam 06, `CLAUDE.md` e `sessões.md`); "antes de escrever
+      qualquer código" alinhado com o setup em paralelo
+- [x] `02-backlog-sprints.md` → Sprint 0 partido em **Trilha A (descoberta)** e **Trilha B (setup
+      técnico)**. O cadastro na Meta, caminho crítico do projeto, **agora existe como item de
+      backlog** — antes só existia em prosa no `CLAUDE.md` e aqui. Trilha B ordenada por espera, não
+      por dependência
+- [x] `05-roteiros-entrevista.md` → aviso de que o template **não se preenche dentro do
+      repositório**, identificador `E_` no lugar de `#___`, e nota de que a página de fechamento
+      entra no Git mas as fichas não
+- [x] `.githooks/pre-commit` + `pre-push` + `padroes-credencial.txt` + `padroes-pessoal.txt`,
+      versionados e com bit de execução (`update-index --chmod=+x`), ativados por
+      `git config core.hooksPath .githooks`
+- [x] `README.md` → seção dos hooks, config obrigatória por clone, fluxo de branch + PR, e o aviso
+      de que esta defesa é do lado do cliente
+- [x] `CLAUDE.md` 5.1 → linha "Documentação (`.md`)" com o hook como comando obrigatório
+
+### Segurança (Regra 4)
+- Superfície de ataque: **reduzida.** Antes desta sessão, a proteção contra colar nome real ou
+  credencial num `.md` era 100% disciplina do programador — o que a Regra 4.5 proíbe expressamente.
+  Agora existe mecanismo, ainda que contornável por `--no-verify`.
+- Lentes rodadas: **nenhuma nova.** Aplicação de achados já verificados na Sessão 003.
+- Regime medido: **teste de aceitação de 4 casos, executado**: segredo → recusado · marcador de ficha
+  + telefone → recusado · CPF → recusado · markdown legítimo → **passou**. Mais o ensaio contra o
+  conteúdo real do repositório, que precisa passar e passa.
+
+### Suítes (Regra 5)
+- `sh .githooks/pre-commit` contra o índice real → **exit 0** (aprovado)
+- Teste de aceitação → **4/4 corretos**
+- Tentativas: **2** — a primeira falhou por bug meu (ver abaixo)
+
+### Decisões tomadas
+- **O ruleset no GitHub é IMPOSSÍVEL neste plano** — **motivo:** `POST /repos/.../rulesets` devolveu
+  `403 — Upgrade to GitHub Pro or make this repository public`. **O crítico da Sessão 003 afirmou o
+  contrário** ("rulesets funcionam em repo privado no plano gratuito") e estava errado; só apareceu
+  ao executar. É a Lição 10 de novo, agora contra um agente: execução encontra o que leitura não
+  encontra.
+- **Defesa de branch movida para o cliente, com o trade-off escrito no README** — **motivo:** é o que
+  existe. Um `pre-push` que recusa `main` não é equivalente a um ruleset: vale só em quem rodar o
+  `git config`, e `--no-verify` desliga. Escrever isso é obrigatório — defesa que se apresenta como
+  mais forte do que é vira teatro, e teatro é pior que ausência porque induz confiança.
+- **Padrões dos hooks em arquivo separado, com `.githooks/` fora da varredura** — **motivo:** hook que
+  carrega os literais que procura recusa o commit que o instala. Foi medido pelo crítico nos dois
+  hooks propostos pelas lentes.
+- **A varredura de dado pessoal exclui `CLAUDE.md`, `README.md` e `05-roteiros-entrevista.md`, mas
+  NÃO `sessões.md`** — **motivo:** os três primeiros *definem* a política e por isso citam os
+  marcadores em prosa. `sessões.md` é o arquivo de maior risco e o que a Regra 3 manda atualizar toda
+  sessão: é exatamente ele que precisa ser varrido.
+
+### Correção de registro
+A pendência de **política de IA** da Sessão 003 está **encerrada**: o dono confirmou que a disciplina
+permite uso de IA. Não há declaração faltando.
+
+### Tentativa 1 — a falha, e por que ela importa
+O primeiro ensaio do `pre-commit` **recusou o próprio commit que o instalava**, pelo arquivo de
+padrões. Causa raiz: escrevi a exclusão como `^(\.githooks/|...)$`, com o `$` ancorando o **grupo** —
+o que exige que o caminho seja exatamente `.githooks/` e nunca exclui nada dentro dele. Corrigido
+pondo o `$` em cada nome de arquivo. É literalmente a mesma classe de defeito que o crítico achou nos
+hooks das lentes, cometida por mim minutos depois de lê-la — e que só apareceu porque o hook foi
+**executado** antes de ser versionado, e não apenas lido.
+
+### Problemas em aberto
+- ⚠️ **Não há proteção de branch do lado do servidor.** Só duas saídas reais: GitHub Pro, ou tornar o
+  repositório **público** (que também libera secret scanning com push protection e a revogação
+  automática de chave, ambos indisponíveis no privado gratuito). O repositório não contém segredo nem
+  dado de terceiro, e por política nunca conterá — então "público" é decisão de conforto, não de
+  segurança. *Decisão do dono.*
+- ⚠️ **Os hooks não valem para quem não rodar `git config core.hooksPath .githooks`.** Está no README,
+  mas README é disciplina. Ao adicionar um colega, conferir na máquina dele.
+- ⚠️ **Comandos da 5.1 ainda verificados só por documentação.** *Herdado da Sessão 002 — 2 sessões.*
+- `files.zip` continua na raiz, ignorado e divergente. Apagar.
+
+### Próximos passos
+1. **Cadastro no Meta for Developers** — o dono assumiu. Caminho crítico.
+2. Decidir entre GitHub Pro, repositório público, ou seguir só com os hooks.
+3. **Coletar 5 golpes brasileiros reais**, redigidos antes de tocar a pasta, e testar o classificador.
+4. Rodar o Sprint 0: entrevista **E1**, roteiro A.
+5. Setup Next.js + Supabase e **rodar cada comando da 5.1 de verdade**.
