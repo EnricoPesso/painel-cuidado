@@ -523,7 +523,7 @@ não improvise, não contorne, não desabilite o teste.
 
 | Stack | Comandos obrigatórios |
 |---|---|
-| **Next.js / TypeScript** (app + API routes + `/lib`) | `npx vitest run` · `npx eslint .` · `npx tsc --noEmit` |
+| **Next.js / TypeScript** (app + API routes + `/lib`) | `npx next typegen` **primeiro**, depois `npx tsc --noEmit` · `npx eslint .` · `npx vitest run` |
 | **Migrações Supabase** | `supabase migration up` em **banco local real** (`supabase start`), depois `supabase gen types --lang typescript --local` e `npx tsc --noEmit` para provar que o schema e o código continuam de acordo |
 | **Build de produção** | `npx next build` — antes de qualquer merge que toque rota, layout ou config |
 | **Varredura do bundle** | `grep -rlE 'sk-ant-\|EAA[A-Za-z0-9]{20,}\|service_role\|sb_secret_' .next/static && exit 1` — achou, é **reprovado**, e a chave está queimada: rotacione na origem. Executável a partir do momento em que existir `npx next build` |
@@ -539,7 +539,13 @@ Se a mudança toca mais de uma stack, **todas** as suítes rodam. *"Não mexi ni
 rodar quando há import, contrato ou schema compartilhado no meio. Aqui isso é literal: o tipo gerado
 pelo Supabase é importado pelo código do painel — mexer no schema **é** mexer no frontend.
 
-**Notas verificadas na documentação oficial** (não escreva estes comandos de memória — mudaram):
+**A ordem importa, e isso custou uma tentativa.** `npx tsc --noEmit` falha com
+`Cannot find name 'LayoutProps'` num projeto recém-clonado: o tipo é **gerado** pelo Next 16 em
+`.next/types/`, que o `tsconfig.json` inclui mas que só existe depois de `next typegen`, `next dev`
+ou `next build`. Rodar `tsc` primeiro dá erro que parece de código e é de ferramental.
+
+**Notas verificadas por EXECUÇÃO** (as três primeiras vieram da documentação e foram confirmadas
+rodando; não escreva estes comandos de memória — mudaram):
 
 - **`next lint` foi removido no Next.js 16.** O lint é `npx eslint .`. Se um dia o projeto herdar um
   `package.json` com `"lint": "next lint"`, o codemod é
